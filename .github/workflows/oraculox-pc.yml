@@ -25,6 +25,7 @@ jobs:
         run: node endcord-pc/build.mjs
         id: build
       - name: Build and self-test the Windows installer
+        shell: powershell
         working-directory: ${{ steps.build.outputs.checkout }}
         run: ./scripts/buildInstaller.ps1
       - name: Render the installer without installing Discord
