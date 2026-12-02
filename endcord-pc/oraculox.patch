@@ -1,3 +1,196 @@
+diff --git a/installer/InstallerGUI.cs b/installer/InstallerGUI.cs
+index 73039ef..7a05dbb 100644
+--- a/installer/InstallerGUI.cs
++++ b/installer/InstallerGUI.cs
+@@ -7,11 +7,11 @@ using EndcordInstaller.Core;
+ using EndcordInstaller.Tests;
+ using EndcordInstaller.UI;
+ 
+-[assembly: AssemblyTitle("Endcord Installer")]
+-[assembly: AssemblyDescription("Official Endcord desktop installer & migration suite. Installs, updates, repairs, migrates settings, or removes the open-source Endcord Discord client modification.")]
++[assembly: AssemblyTitle("OraculoX Installer")]
++[assembly: AssemblyDescription("OraculoX installer based on Endcord. Installs, updates, repairs, migrates settings, or removes the open-source Endcord Discord client modification.")]
+ [assembly: AssemblyConfiguration("")]
+ [assembly: AssemblyCompany("Endcord")]
+-[assembly: AssemblyProduct("Endcord")]
++[assembly: AssemblyProduct("OraculoX")]
+ [assembly: AssemblyCopyright("Copyright © 2026 Endcord. Licensed under GPL-3.0-or-later.")]
+ [assembly: AssemblyTrademark("")]
+ [assembly: AssemblyCulture("")]
+diff --git a/installer/Localization/Loc.cs b/installer/Localization/Loc.cs
+index edf49aa..e10fdbb 100644
+--- a/installer/Localization/Loc.cs
++++ b/installer/Localization/Loc.cs
+@@ -145,11 +145,11 @@ namespace EndcordInstaller.Localization
+ 
+             // Intro and language screen
+             Add("app.title",
+-                "Endcord Installer",
+-                "Endcord Kurulumu",
+-                "Установщик Endcord",
+-                "Instalador de Endcord",
+-                "Installateur Endcord");
++                "OraculoX Installer",
++                "OraculoX Kurulumu",
++                "Установщик OraculoX",
++                "Instalador de OraculoX",
++                "Installateur OraculoX");
+ 
+             Add("app.subtitle",
+                 "A lightweight, friendly Discord mod",
+@@ -252,18 +252,18 @@ namespace EndcordInstaller.Localization
+ 
+             // Client choice and install mode
+             Add("main.title",
+-                "Where should Endcord live?",
+-                "Endcord nereye yerleşsin?",
+-                "Где поселится Endcord?",
+-                "¿Dónde vivirá Endcord?",
+-                "Où installer Endcord ?");
++                "Where should OraculoX live?",
++                "OraculoX nereye yerleşsin?",
++                "Где поселится OraculoX?",
++                "¿Dónde vivirá OraculoX?",
++                "Où installer OraculoX ?");
+ 
+             Add("main.subtitle",
+-                "Pick the Discords you want Endcord on.",
+-                "Endcord'un geleceği Discord'ları seç.",
+-                "Выберите, в какие Discord установить Endcord.",
+-                "Elige en qué Discord quieres Endcord.",
+-                "Choisissez les Discord qui auront Endcord.");
++                "Pick the Discords you want OraculoX on.",
++                "OraculoX'un geleceği Discord'ları seç.",
++                "Выберите, в какие Discord установить OraculoX.",
++                "Elige en qué Discord quieres OraculoX.",
++                "Choisissez les Discord qui auront OraculoX.");
+ 
+             // Under the install list and on Endcord Desktop's setup: what goes over the network (endcord.com/code-signing-policy)
+             Add("privacy.note",
+@@ -323,32 +323,32 @@ namespace EndcordInstaller.Localization
+                 "Rouvrir Discord à la fin");
+ 
+             Add("action.install",
+-                "Install Endcord",
+-                "Endcord'u Kur",
+-                "Установить Endcord",
+-                "Instalar Endcord",
+-                "Installer Endcord");
++                "Install OraculoX",
++                "OraculoX'u Kur",
++                "Установить OraculoX",
++                "Instalar OraculoX",
++                "Installer OraculoX");
+ 
+             Add("action.update",
+-                "Update Endcord",
+-                "Endcord'u Güncelle",
+-                "Обновить Endcord",
+-                "Actualizar Endcord",
+-                "Mettre à jour Endcord");
++                "Update OraculoX",
++                "OraculoX'u Güncelle",
++                "Обновить OraculoX",
++                "Actualizar OraculoX",
++                "Mettre à jour OraculoX");
+ 
+             Add("action.repair",
+-                "Repair Endcord",
++                "Repair OraculoX",
+                 "Kurulumu Onar",
+-                "Восстановить Endcord",
+-                "Reparar Endcord",
+-                "Réparer Endcord");
++                "Восстановить OraculoX",
++                "Reparar OraculoX",
++                "Réparer OraculoX");
+ 
+             Add("action.uninstall",
+-                "Uninstall Endcord",
+-                "Endcord'u Kaldır",
+-                "Удалить Endcord",
+-                "Desinstalar Endcord",
+-                "Désinstaller Endcord");
++                "Uninstall OraculoX",
++                "OraculoX'u Kaldır",
++                "Удалить OraculoX",
++                "Desinstalar OraculoX",
++                "Désinstaller OraculoX");
+ 
+             Add("action.cancel",
+                 "Cancel",
+diff --git a/installer/UI/InstallerWindow.cs b/installer/UI/InstallerWindow.cs
+index 62d2e59..e4e7c86 100644
+--- a/installer/UI/InstallerWindow.cs
++++ b/installer/UI/InstallerWindow.cs
+@@ -31,16 +31,16 @@ namespace EndcordInstaller.UI
+     // Palette and type, taken from the logo: ice-blue pixel letters, a cobalt shade, panda black and white.
+     static class Ink
+     {
+-        public static readonly Color Night = Color.FromRgb(0x10, 0x18, 0x2A);
+-        public static readonly Color Panel = Color.FromRgb(0x16, 0x21, 0x37);
+-        public static readonly Color PanelHi = Color.FromRgb(0x1D, 0x2B, 0x46);
+-        public static readonly Color Line = Color.FromRgb(0x25, 0x34, 0x52);
+-        public static readonly Color Ice = Color.FromRgb(0x9C, 0xCB, 0xFF);
+-        public static readonly Color Cobalt = Color.FromRgb(0x3D, 0x74, 0xE0);
+-        public static readonly Color CobaltHi = Color.FromRgb(0x52, 0x88, 0xF0);
+-        public static readonly Color Paper = Color.FromRgb(0xF3, 0xF6, 0xFB);
+-        public static readonly Color Mist = Color.FromRgb(0x8D, 0x9B, 0xB5);
+-        public static readonly Color Dim = Color.FromRgb(0x5A, 0x69, 0x85);
++        public static readonly Color Night = Color.FromRgb(0x09, 0x07, 0x09);
++        public static readonly Color Panel = Color.FromRgb(0x1B, 0x10, 0x14);
++        public static readonly Color PanelHi = Color.FromRgb(0x28, 0x13, 0x1B);
++        public static readonly Color Line = Color.FromRgb(0x46, 0x20, 0x2D);
++        public static readonly Color Ice = Color.FromRgb(0xFF, 0x78, 0x90);
++        public static readonly Color Cobalt = Color.FromRgb(0xB9, 0x13, 0x34);
++        public static readonly Color CobaltHi = Color.FromRgb(0xD6, 0x2B, 0x4C);
++        public static readonly Color Paper = Color.FromRgb(0xFF, 0xF5, 0xF7);
++        public static readonly Color Mist = Color.FromRgb(0xDA, 0xBD, 0xC6);
++        public static readonly Color Dim = Color.FromRgb(0xA4, 0x7D, 0x8C);
+         public static readonly Color Bamboo = Color.FromRgb(0x74, 0xD4, 0x9A);
+         public static readonly Color Ember = Color.FromRgb(0xF0, 0x77, 0x6B);
+         public static readonly Color Honey = Color.FromRgb(0xF2, 0xC1, 0x4E);
+@@ -360,7 +360,7 @@ namespace EndcordInstaller.UI
+             Loc.Initialize(_prefs.Language);
+             _logo = LoadLogo();
+ 
+-            Title = "Endcord Installer";
++            Title = "Instalador OraculoX";
+             Width = WinW;
+             Height = WinH;
+             ResizeMode = ResizeMode.CanMinimize;
+@@ -413,7 +413,7 @@ namespace EndcordInstaller.UI
+             }
+             _headerLeft.Children.Add(new TextBlock
+             {
+-                Text = "Endcord",
++                Text = "OraculoX",
+                 FontFamily = Ink.Display,
+                 FontSize = 17,
+                 FontWeight = FontWeights.SemiBold,
+@@ -1566,7 +1566,7 @@ namespace EndcordInstaller.UI
+                 ViewportUnits = BrushMappingMode.Absolute,
+                 Viewbox = new Rect(0, 0, 24, 24),
+                 ViewboxUnits = BrushMappingMode.Absolute,
+-                Drawing = new GeometryDrawing(Ink.Frozen(Color.FromArgb(14, 0x9C, 0xCB, 0xFF)), null, new RectangleGeometry(new Rect(0, 0, 2, 2)))
++                Drawing = new GeometryDrawing(Ink.Frozen(Color.FromArgb(14, 0xFF, 0x78, 0x90)), null, new RectangleGeometry(new Rect(0, 0, 2, 2)))
+             };
+             brush.Freeze();
+             var r = new Rectangle { Fill = brush, IsHitTestVisible = false };
+@@ -1967,6 +1967,13 @@ namespace EndcordInstaller.UI
+             Directory.CreateDirectory(outDir);
+             Motion.Disabled = true;
+             var w = new InstallerWindow(true);
++            // The image set is a preview, not a scan of the machine viewing it.
++            w._detection.Installs.Clear();
++            w._selectedInstalls.Clear();
++            var sample = new DiscordInstall { Id = "preview", DisplayName = "Discord", ExeName = "OraculoXPreviewOnly.exe" };
++            sample.AppDirs.Add(new AppDirInfo { VersionText = "1.0.9264", HasOriginalAsar = true });
++            w._detection.Installs.Add(sample);
++            w._selectedInstalls.Add(true);
+ 
+             if (w._migrationClient == null)
+             {
 diff --git a/src/components/settings/tabs/endcord/index.tsx b/src/components/settings/tabs/endcord/index.tsx
 index 5ffab34..3ac2772 100644
 --- a/src/components/settings/tabs/endcord/index.tsx
@@ -61,6 +254,43 @@ index bd5542b..661b523 100644
  }
  
  .ec-home-version {
+diff --git a/src/endcordUi.css b/src/endcordUi.css
+index 09f8f8e..a3a60ef 100644
+--- a/src/endcordUi.css
++++ b/src/endcordUi.css
+@@ -1,21 +1,21 @@
+ /* Shared by Endcord's screens: the installer's colors and one set of motion curves */
+ :root {
+-    --ec-night: #10182a;
+-    --ec-panel: #162137;
+-    --ec-panel-hi: #1d2b46;
+-    --ec-line: #253452;
+-    --ec-line-strong: #33456a;
+-    --ec-ice: #9ccbff;
+-    --ec-cobalt: #3d74e0;
+-    --ec-cobalt-hi: #5288f0;
+-    --ec-paper: #f3f6fb;
+-    --ec-mist: #b3bfd4;
++    --ec-night: #090709;
++    --ec-panel: #1b1014;
++    --ec-panel-hi: #28131b;
++    --ec-line: #46202d;
++    --ec-line-strong: #663044;
++    --ec-ice: #ff7890;
++    --ec-cobalt: #b91334;
++    --ec-cobalt-hi: #d62b4c;
++    --ec-paper: #fff5f7;
++    --ec-mist: #dabdc6;
+     --ec-bamboo: #74d49a;
+     --ec-honey: #f2c14e;
+     --ec-ember: #f0776b;
+     --ec-coral: #ff9a8f;
+     --ec-night-gradient: linear-gradient(135deg, var(--ec-panel-hi) 0%, var(--ec-panel) 45%, var(--ec-night) 100%);
+-    --ec-dots: radial-gradient(rgb(156 203 255 / 11%) 1px, transparent 1.4px);
++    --ec-dots: radial-gradient(rgb(255 120 144 / 11%) 1px, transparent 1.4px);
+     --ec-font-display: "Barlow", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+ 
+     /* Rounded corners; pixel style swaps them for the installer's stepped ones */
 diff --git a/src/plugins/_core/settings.tsx b/src/plugins/_core/settings.tsx
 index 281c61d..832b3a7 100644
 --- a/src/plugins/_core/settings.tsx
@@ -98,16 +328,24 @@ index 6df87ba..79f11b8 100644
      { name: "Neon", design: { accent: "#ff3d9a", background: "#140b1f", radius: 0.75, glass: 14 } },
      { name: "Forest", design: { accent: "#74d49a", background: "#102018", radius: 1, glass: 8 } },
 diff --git a/test/ui.mjs b/test/ui.mjs
-index e767460..15dc2da 100644
+index e767460..9211564 100644
 --- a/test/ui.mjs
 +++ b/test/ui.mjs
-@@ -57,6 +57,10 @@ function check(name, ok, detail = "") {
+@@ -57,6 +57,18 @@ function check(name, ok, detail = "") {
      if (!ok) failed++;
  }
  
 +const oraculoPreset = m.PRESETS.find(({ name }) => name === "OraculoX")?.design;
 +check("OraculoX adds black and crimson without replacing the Discord default", oraculoPreset?.accent === "#b91334"
 +    && oraculoPreset?.background === "#050305" && m.PRESETS[0].design.accent === "");
++
++const panelCss = readFileSync(join(ROOT, "src/endcordUi.css"), "utf-8");
++check("OraculoX settings have the black and crimson surfaces", panelCss.includes("--ec-night: #090709")
++    && panelCss.includes("--ec-cobalt: #b91334"));
++const installerUi = readFileSync(join(ROOT, "installer/UI/InstallerWindow.cs"), "utf-8");
++check("OraculoX installer has the same red and black palette", installerUi.includes('Title = "Instalador OraculoX"')
++    && installerUi.includes("Color Night = Color.FromRgb(0x09, 0x07, 0x09)")
++    && installerUi.includes("Color Cobalt = Color.FromRgb(0xB9, 0x13, 0x34)"));
 +
  // ---- Which release gets announced --------------------------------------------------------------------------
  check("versions compare as numbers", m.compareVersions("4.0.33", "4.0.9") > 0 && m.compareVersions("4.1.0", "4.0.33") > 0);

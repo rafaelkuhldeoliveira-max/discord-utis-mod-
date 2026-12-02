@@ -23,3 +23,19 @@ jobs:
         run: npm install --global pnpm@11.25.0
       - name: Compile and verify OraculoX
         run: node endcord-pc/build.mjs
+        id: build
+      - name: Build and self-test the Windows installer
+        working-directory: ${{ steps.build.outputs.checkout }}
+        run: ./scripts/buildInstaller.ps1
+      - name: Render the installer without installing Discord
+        working-directory: ${{ steps.build.outputs.checkout }}
+        run: |
+          $destination = Join-Path $PWD "oraculox-installer-preview"
+          $process = Start-Process -FilePath (Join-Path $PWD "EndcordInstaller.exe") -ArgumentList @("--render-previews", ('"' + $destination + '"')) -Wait -PassThru
+          if (Test-Path (Join-Path $destination "err.txt")) { Get-Content (Join-Path $destination "err.txt"); throw "The preview failed." }
+          if ($process.ExitCode -ne 0 -or !(Test-Path (Join-Path $destination "4_targets.png"))) { throw "The installer did not render the preview." }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oraculox-installer-preview
+          path: ${{ steps.build.outputs.checkout }}/oraculox-installer-preview/*.png
+          if-no-files-found: error
