@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, statSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -26,6 +26,40 @@ function run(command, args, cwd, capture = false, input) {
     return result.stdout?.trim();
 }
 
+function installPortugueseTables(cwd) {
+    const dir = join(here, "pt-BR");
+    const parts = readdirSync(dir).sort();
+    function read(kind) {
+        const files = parts.filter(name => name.startsWith(kind + "-") && name.endsWith(".json"));
+        if (!files.length) throw new Error(`Tabela de tradução ausente: ${kind}`);
+        const output = Object.create(null);
+        for (const file of files) {
+            const entries = JSON.parse(readFileSync(join(dir, file), "utf8"));
+            for (const [key, value] of Object.entries(entries)) {
+                if (typeof value !== "string" || Object.hasOwn(output, key)) throw new Error(`Tradução inválida ou repetida: ${file}`);
+                output[key] = value;
+            }
+        }
+        return output;
+    }
+    const comment = "/* Tabela PT-BR do OraculoX baseada nas mensagens do Endcord (GPL-3.0-or-later). */";
+    for (const [kind, destination] of [["terms", "locales"], ["descriptions", "pluginDescriptions"]]) {
+        const data = read(kind);
+        writeFileSync(join(cwd, "src", "utils", "i18n", destination, "pt.ts"),
+            comment + "\nimport type { LangTable } from \"@utils/i18n/types\";\nexport default (): LangTable => (" + JSON.stringify(data, null, 4) + ");\n",
+            "utf8");
+    }
+    const quoteCs = value => JSON.stringify(value).replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+    const installerLines = Object.entries(read("installer")).map(([key, text]) => `            translated[${quoteCs(key)}] = ${quoteCs(text)};`);
+    writeFileSync(join(cwd, "installer", "Localization", "PtBrInstaller.cs"), "\uFEFF" + [
+        comment, "using System;", "using System.Collections.Generic;", "namespace EndcordInstaller.Localization",
+        "{", "    internal static class PtBrInstaller", "    {",
+        "        internal static Dictionary<string, string> Build(Dictionary<string, string> english)",
+        "        {", "            var translated = new Dictionary<string, string>(english, StringComparer.Ordinal);",
+        ...installerLines, "            return translated;", "        }", "    }", "}", ""
+    ].join("\n"), "utf8");
+}
+
 if (Number(process.versions.node.split(".")[0]) < 24) {
     console.error("Use Node.js 24 ou mais recente.");
     process.exit(1);
@@ -42,6 +76,7 @@ try {
     const patchText = readFileSync(patch, "utf8").replace(/\r\n/g, "\n");
     run("git", ["apply", "--check", "-"], cwd, false, patchText);
     run("git", ["apply", "-"], cwd, false, patchText);
+    installPortugueseTables(cwd);
     run("pnpm", ["install", "--frozen-lockfile"], cwd);
     run("pnpm", ["buildStandalone"], cwd);
     run("pnpm", ["testUi"], cwd);

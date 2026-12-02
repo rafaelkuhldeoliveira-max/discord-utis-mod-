@@ -1,3 +1,16 @@
+diff --git a/installer/Core/InstallationEngine.cs b/installer/Core/InstallationEngine.cs
+index b89138e..e90a8a8 100644
+--- a/installer/Core/InstallationEngine.cs
++++ b/installer/Core/InstallationEngine.cs
+@@ -1013,7 +1013,7 @@ namespace EndcordInstaller.Core
+             {
+                 string norm = langCode.Trim().ToLowerInvariant();
+                 if (norm.Length >= 2) norm = norm.Substring(0, 2);
+-                if (norm != "en" && norm != "tr" && norm != "ru" && norm != "es" && norm != "fr")
++                if (norm != "en" && norm != "tr" && norm != "ru" && norm != "es" && norm != "fr" && norm != "pt")
+                     norm = "en";
+ 
+                 Directory.CreateDirectory(paths.SettingsDir);
 diff --git a/installer/InstallerGUI.cs b/installer/InstallerGUI.cs
 index 73039ef..7a05dbb 100644
 --- a/installer/InstallerGUI.cs
@@ -18,10 +31,42 @@ index 73039ef..7a05dbb 100644
  [assembly: AssemblyTrademark("")]
  [assembly: AssemblyCulture("")]
 diff --git a/installer/Localization/Loc.cs b/installer/Localization/Loc.cs
-index edf49aa..28c9173 100644
+index edf49aa..fa429a3 100644
 --- a/installer/Localization/Loc.cs
 +++ b/installer/Localization/Loc.cs
-@@ -145,11 +145,11 @@ namespace EndcordInstaller.Localization
+@@ -24,6 +24,7 @@ namespace EndcordInstaller.Localization
+     {
+         public static readonly LanguageOption[] SupportedLanguages =
+         {
++            new LanguageOption("pt", "Português (Brasil)", "Brasil", "PT"),
+             new LanguageOption("en", "English", "United States / International", "EN"),
+             new LanguageOption("tr", "Türkçe", "Türkiye", "TR"),
+             new LanguageOption("ru", "Русский", "Россия / СНГ", "RU"),
+@@ -32,7 +33,7 @@ namespace EndcordInstaller.Localization
+         };
+ 
+         static readonly Dictionary<string, Dictionary<string, string>> Tables = BuildTables();
+-        static string _current = "en";
++        static string _current = "pt";
+ 
+         public static event Action LanguageChanged;
+ 
+@@ -68,12 +69,12 @@ namespace EndcordInstaller.Localization
+                 _current = NormalizeCode(savedLanguage);
+                 return;
+             }
+-            _current = "en";
++            _current = "pt";
+         }
+ 
+         static string NormalizeCode(string code)
+         {
+-            if (string.IsNullOrEmpty(code)) return "en";
++            if (string.IsNullOrEmpty(code)) return "pt";
+             code = code.Trim().ToLowerInvariant();
+             if (code.Length >= 2) code = code.Substring(0, 2);
+             return code;
+@@ -145,11 +146,11 @@ namespace EndcordInstaller.Localization
  
              // Intro and language screen
              Add("app.title",
@@ -38,7 +83,7 @@ index edf49aa..28c9173 100644
  
              Add("app.subtitle",
                  "A lightweight, friendly Discord mod",
-@@ -252,18 +252,18 @@ namespace EndcordInstaller.Localization
+@@ -252,18 +253,18 @@ namespace EndcordInstaller.Localization
  
              // Client choice and install mode
              Add("main.title",
@@ -67,7 +112,7 @@ index edf49aa..28c9173 100644
  
              // Under the install list and on Endcord Desktop's setup: what goes over the network (endcord.com/code-signing-policy)
              Add("privacy.note",
-@@ -323,32 +323,32 @@ namespace EndcordInstaller.Localization
+@@ -323,32 +324,32 @@ namespace EndcordInstaller.Localization
                  "Rouvrir Discord à la fin");
  
              Add("action.install",
@@ -119,7 +164,7 @@ index edf49aa..28c9173 100644
  
              Add("action.cancel",
                  "Cancel",
-@@ -469,11 +469,11 @@ namespace EndcordInstaller.Localization
+@@ -469,11 +470,11 @@ namespace EndcordInstaller.Localization
              Add("status.waitingLockedFile", "Waiting for locked file: {0}", "Kilitli dosya bekleniyor: {0}", "Ожидание файла: {0}", "Esperando archivo: {0}", "Attente du fichier : {0}");
  
              Add("status.installComplete",
@@ -136,7 +181,7 @@ index edf49aa..28c9173 100644
              Add("status.updateComplete",
                  "Fresh and updated!",
                  "Tertemiz güncellendi!",
-@@ -494,18 +494,18 @@ namespace EndcordInstaller.Localization
+@@ -494,18 +495,18 @@ namespace EndcordInstaller.Localization
                  "Retour au Discord d'origine");
  
              Add("done.banner.installed",
@@ -165,6 +210,51 @@ index edf49aa..28c9173 100644
  
              Add("done.banner.uninstalled",
                  "Endcord is off {0} Discord install(s). Your Endcord settings are kept.",
+@@ -710,6 +711,7 @@ namespace EndcordInstaller.Localization
+             root["ru"] = ru;
+             root["es"] = es;
+             root["fr"] = fr;
++            root["pt"] = PtBrInstaller.Build(en);
+             return root;
+         }
+     }
+diff --git a/installer/Tests/InstallerTestRunner.cs b/installer/Tests/InstallerTestRunner.cs
+index 926cbff..6374e99 100644
+--- a/installer/Tests/InstallerTestRunner.cs
++++ b/installer/Tests/InstallerTestRunner.cs
+@@ -381,7 +381,10 @@ namespace EndcordInstaller.Tests
+ 
+         static void TestLocalization()
+         {
+-            Assert(Loc.SupportedLanguages.Length == 5, "Expected 5 supported languages");
++            Assert(Loc.SupportedLanguages.Length == 6, "Expected 6 supported languages");
++            Loc.Initialize(null);
++            Assert(Loc.CurrentLanguage == "pt", "Fresh installs should use Brazilian Portuguese");
++            Assert(Loc.T("action.install") == "Instalar OraculoX", "Installer CTA must be localized");
+             var missing = Loc.FindMissingTranslations();
+             Assert(missing.Count == 0, "Missing translations: " + string.Join(", ", missing.ToArray()));
+ 
+@@ -394,7 +397,7 @@ namespace EndcordInstaller.Tests
+                 {
+                     string msg = Loc.F("mig.banner.prompt", cl);
+                     Assert(msg.Contains(cl), "Prompt in " + lang.Code + " missing client name " + cl);
+-                    Assert(msg.Contains("Endcord"), "Prompt in " + lang.Code + " missing Endcord");
++                    Assert(msg.Contains(lang.Code == "pt" ? "OraculoX" : "Endcord"), "Prompt in " + lang.Code + " missing client name");
+                 }
+             }
+             Loc.SetLanguage("en");
+@@ -710,9 +713,9 @@ namespace EndcordInstaller.Tests
+                 Assert(File.ReadAllText(paths.SettingsFile) == "{\"plugins\": {", "A settings.json that doesn't parse must not be overwritten");
+                 Assert(File.ReadAllText(Path.Combine(paths.EndcordRoot, "installer-state.json")).Contains("\"tr\""), "The language must still reach installer-state.json");
+                 File.WriteAllText(paths.SettingsFile, "{\"plugins\": {}}");
+-                InstallationEngine.SyncClientLanguageSetting(paths, "fr");
++                InstallationEngine.SyncClientLanguageSetting(paths, "pt-BR");
+                 string synced = File.ReadAllText(paths.SettingsFile);
+-                Assert(synced.Contains("\"fr\"") && synced.Contains("plugins"), "A readable settings.json gets the language and keeps the rest");
++                Assert(synced.Contains("\"pt\"") && synced.Contains("plugins"), "A readable settings.json gets the language and keeps the rest");
+ 
+                 // 1d. Uninstalling one Discord keeps dist while an install on a custom path still loads it
+                 string customRoot = Path.Combine(sandbox, "PortableDiscord");
 diff --git a/installer/UI/InstallerWindow.cs b/installer/UI/InstallerWindow.cs
 index 62d2e59..ce2fa8b 100644
 --- a/installer/UI/InstallerWindow.cs
@@ -317,6 +407,28 @@ index 527d76c..094c1c8 100644
      "/r:System.dll",
      "/r:System.Core.dll",
      "/r:System.IO.Compression.dll",
+diff --git a/src/api/Settings.ts b/src/api/Settings.ts
+index 812bd82..121e778 100644
+--- a/src/api/Settings.ts
++++ b/src/api/Settings.ts
+@@ -35,7 +35,7 @@ export interface PluginProfile {
+ }
+ 
+ export interface Settings {
+-    language: "en" | "tr" | "ru" | "es" | "fr";
++    language: "en" | "tr" | "ru" | "es" | "fr" | "pt";
+     autoUpdate: boolean;
+     autoUpdateNotification: boolean,
+     useQuickCss: boolean;
+@@ -108,7 +108,7 @@ export interface Settings {
+ }
+ 
+ const DefaultSettings: Settings = {
+-    language: "en",
++    language: "pt",
+     autoUpdate: true,
+     autoUpdateNotification: true,
+     useQuickCss: true,
 diff --git a/src/components/EndcordIcons.tsx b/src/components/EndcordIcons.tsx
 index ffa5866..f72455c 100644
 --- a/src/components/EndcordIcons.tsx
@@ -513,7 +625,7 @@ index cbe73d8..0e3dd9e 100644
  
  .ec-card-button svg {
 diff --git a/src/components/settings/tabs/endcord/index.tsx b/src/components/settings/tabs/endcord/index.tsx
-index 5ffab34..89841d3 100644
+index 5ffab34..b150c4a 100644
 --- a/src/components/settings/tabs/endcord/index.tsx
 +++ b/src/components/settings/tabs/endcord/index.tsx
 @@ -9,17 +9,15 @@ import "./styles.css?screen";
@@ -564,6 +676,18 @@ index 5ffab34..89841d3 100644
          </div>
      );
  }
+@@ -185,9 +183,9 @@ function General() {
+ 
+     return (
+         <Group title={t("General")}>
+-            <Row title={t("Language")} description={t("Select the language for Endcord.")} wide>
++            <Row title={t("Language")} description={t("Select the language for OraculoX.")} wide>
+                 <Select
+-                    options={SUPPORTED_LANGUAGES.map(l => ({ label: `${l.nativeName} (${l.englishName})`, value: l.code }))}
++                    options={SUPPORTED_LANGUAGES.map(l => ({ label: l.nativeName === l.englishName ? l.nativeName : `${l.nativeName} (${l.englishName})`, value: l.code }))}
+                     closeOnSelect={true}
+                     select={v => setEndcordLanguage(v)}
+                     isSelected={v => v === lang}
 @@ -311,7 +309,7 @@ function Advanced() {
      );
  }
@@ -726,6 +850,28 @@ index 09f8f8e..a3a60ef 100644
      --ec-font-display: "Barlow", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
  
      /* Rounded corners; pixel style swaps them for the installer's stepped ones */
+diff --git a/src/main/settings.ts b/src/main/settings.ts
+index 922df15..e5780dd 100644
+--- a/src/main/settings.ts
++++ b/src/main/settings.ts
+@@ -46,7 +46,7 @@ try {
+             const installerState = JSON.parse(readFileSync(installerStateFile, "utf-8"));
+             if (installerState?.language && typeof installerState.language === "string") {
+                 const lang = installerState.language.toLowerCase().trim();
+-                if (["en", "tr", "ru", "es", "fr"].includes(lang)) {
++                if (["en", "tr", "ru", "es", "fr", "pt"].includes(lang)) {
+                     initialRendererSettings.language = lang as Settings["language"];
+                 }
+             }
+@@ -59,7 +59,7 @@ try {
+             const match = iniText.match(/^\s*language\s*=\s*([a-zA-Z-]+)/m);
+             if (match?.[1]) {
+                 const lang = match[1].toLowerCase().trim().slice(0, 2);
+-                if (["en", "tr", "ru", "es", "fr"].includes(lang)) {
++                if (["en", "tr", "ru", "es", "fr", "pt"].includes(lang)) {
+                     initialRendererSettings.language = lang as Settings["language"];
+                 }
+             }
 diff --git a/src/plugins/_core/settings.tsx b/src/plugins/_core/settings.tsx
 index 281c61d..832b3a7 100644
 --- a/src/plugins/_core/settings.tsx
@@ -775,11 +921,88 @@ index 6df87ba..79f11b8 100644
      { name: "Midnight", design: { accent: "#7aa2ff", background: "#0d1424", radius: 1, glass: 10 } },
      { name: "Neon", design: { accent: "#ff3d9a", background: "#140b1f", radius: 0.75, glass: 14 } },
      { name: "Forest", design: { accent: "#74d49a", background: "#102018", radius: 1, glass: 8 } },
+diff --git a/src/utils/i18n/index.ts b/src/utils/i18n/index.ts
+index 5ca6436..dc3e76e 100644
+--- a/src/utils/i18n/index.ts
++++ b/src/utils/i18n/index.ts
+@@ -10,10 +10,12 @@ import { toastTranslator } from "@webpack/common/utils";
+ 
+ import dictEs from "./locales/es";
+ import dictFr from "./locales/fr";
++import dictPt from "./locales/pt";
+ import dictRu from "./locales/ru";
+ import dictTr from "./locales/tr";
+ import descEs from "./pluginDescriptions/es";
+ import descFr from "./pluginDescriptions/fr";
++import descPt from "./pluginDescriptions/pt";
+ import descRu from "./pluginDescriptions/ru";
+ import descTr from "./pluginDescriptions/tr";
+ import type { EndcordLang, LangCode, LangTable, LangTables } from "./types";
+@@ -28,6 +30,7 @@ export interface LanguageOption {
+ }
+ 
+ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
++    { code: "pt", nativeName: "Português (Brasil)", englishName: "Português (Brasil)", discordLocale: "pt-BR" },
+     { code: "en", nativeName: "English", englishName: "English", discordLocale: "en-US" },
+     { code: "tr", nativeName: "Türkçe", englishName: "Turkish", discordLocale: "tr" },
+     { code: "ru", nativeName: "Русский", englishName: "Russian", discordLocale: "ru" },
+@@ -36,8 +39,9 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
+ ];
+ 
+ export function normalizeLang(code?: string | null): EndcordLang {
+-    if (!code) return "en";
++    if (!code) return "pt";
+     const lower = code.toLowerCase().trim();
++    if (lower.startsWith("pt")) return "pt";
+     if (lower.startsWith("tr")) return "tr";
+     if (lower.startsWith("ru")) return "ru";
+     if (lower.startsWith("es")) return "es";
+@@ -50,12 +54,7 @@ export function getCurrentLang(): EndcordLang {
+         const stored = PlainSettings?.language || Settings?.language;
+         if (stored) return normalizeLang(stored);
+     } catch { }
+-    try {
+-        if (typeof navigator !== "undefined" && navigator.language) {
+-            return normalizeLang(navigator.language);
+-        }
+-    } catch { }
+-    return "en";
++    return "pt";
+ }
+ 
+ export function setEndcordLanguage(lang: EndcordLang) {
+@@ -67,11 +66,11 @@ export function setEndcordLanguage(lang: EndcordLang) {
+ // Each table is built the first time its language is needed: English needs none, and nobody needs all four
+ const dictCache: Partial<Record<LangCode, LangTable>> = {};
+ const getDict = (lang: LangCode) => dictCache[lang] ??= dictionaries[lang]();
+-const dictionaries: LangTables = { tr: dictTr, ru: dictRu, es: dictEs, fr: dictFr };
++const dictionaries: LangTables = { tr: dictTr, ru: dictRu, es: dictEs, fr: dictFr, pt: dictPt };
+ 
+ const pluginDescCache: Partial<Record<LangCode, LangTable>> = {};
+ const getPluginDescDict = (lang: LangCode) => pluginDescCache[lang] ??= pluginDescriptions[lang]();
+-const pluginDescriptions: LangTables = { tr: descTr, ru: descRu, es: descEs, fr: descFr };
++const pluginDescriptions: LangTables = { tr: descTr, ru: descRu, es: descEs, fr: descFr, pt: descPt };
+ 
+ export function t(key: string, vars?: Record<string, string | number>): string {
+     const lang = getCurrentLang();
+diff --git a/src/utils/i18n/types.ts b/src/utils/i18n/types.ts
+index 68f5ce3..66c477e 100644
+--- a/src/utils/i18n/types.ts
++++ b/src/utils/i18n/types.ts
+@@ -4,7 +4,7 @@
+  * SPDX-License-Identifier: GPL-3.0-or-later
+  */
+ 
+-export type EndcordLang = "en" | "tr" | "ru" | "es" | "fr";
++export type EndcordLang = "en" | "tr" | "ru" | "es" | "fr" | "pt";
+ 
+ export type LangCode = Exclude<EndcordLang, "en">;
+ export type LangTable = Record<string, string>;
 diff --git a/test/ui.mjs b/test/ui.mjs
-index e767460..2867342 100644
+index e767460..7c8523d 100644
 --- a/test/ui.mjs
 +++ b/test/ui.mjs
-@@ -57,6 +57,35 @@ function check(name, ok, detail = "") {
+@@ -57,6 +57,48 @@ function check(name, ok, detail = "") {
      if (!ok) failed++;
  }
  
@@ -811,6 +1034,19 @@ index e767460..2867342 100644
 +check("OraculoX keeps useful shortcuts without donation or GitHub links",
 +    ["Support Endcord", "Donate", "Star on GitHub", "View Source Code", "openExternal(REPO_URL)"].every(label => !oraculoSettings.includes(label))
 +    && ["Notification Log", "Edit QuickCSS", "Relaunch Discord", "Open Settings Folder"].every(label => oraculoSettings.includes(label)));
++
++const ptTerms = await esbuild.build({
++    entryPoints: [join(ROOT, "src/utils/i18n/locales/pt.ts")],
++    bundle: true, platform: "node", format: "esm", write: false,
++});
++const { default: getPtTerms } = await import("data:text/javascript;base64," + Buffer.from(ptTerms.outputFiles[0].contents).toString("base64"));
++const brazilianPortuguese = getPtTerms();
++check("Brazilian Portuguese menu and plugin catalog translations are installed",
++    brazilianPortuguese["Open Settings Folder"] === "Abrir a pasta de configurações"
++    && Object.keys(brazilianPortuguese).length >= 5000);
++const placeholders = text => (text.match(/\{[\w.-]+\}/g) ?? []).sort().join("|");
++check("Brazilian Portuguese UI retains the original runtime placeholders",
++    Object.entries(brazilianPortuguese).every(([phrase, translated]) => placeholders(phrase) === placeholders(translated)));
 +
  // ---- Which release gets announced --------------------------------------------------------------------------
  check("versions compare as numbers", m.compareVersions("4.0.33", "4.0.9") > 0 && m.compareVersions("4.1.0", "4.0.33") > 0);
