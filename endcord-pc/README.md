@@ -26,3 +26,10 @@ já usa. Não é um instalador EXE nem um teste em conta real.
 
 Endcord é uma modificação de terceiros; veja a licença e os avisos no
 [repositório original](https://github.com/Endcord/Endcord).
+
+## Verificação desta adaptação
+
+O comando acima foi executado do início ao fim em Linux. A compilação, os
+82 testes da interface e a checagem de tipos passaram. A validação automatizada
+no Windows está configurada no GitHub Actions; isso não substitui um teste
+com o Discord rodando em um PC real.
