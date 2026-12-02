@@ -18,7 +18,7 @@ index 73039ef..7a05dbb 100644
  [assembly: AssemblyTrademark("")]
  [assembly: AssemblyCulture("")]
 diff --git a/installer/Localization/Loc.cs b/installer/Localization/Loc.cs
-index edf49aa..e10fdbb 100644
+index edf49aa..19d2d77 100644
 --- a/installer/Localization/Loc.cs
 +++ b/installer/Localization/Loc.cs
 @@ -145,11 +145,11 @@ namespace EndcordInstaller.Localization
@@ -119,11 +119,48 @@ index edf49aa..e10fdbb 100644
  
              Add("action.cancel",
                  "Cancel",
+@@ -494,18 +494,18 @@ namespace EndcordInstaller.Localization
+                 "Retour au Discord d'origine");
+ 
+             Add("done.banner.installed",
+-                "Endcord is on {0} Discord install(s). Open Discord and say hi!",
+-                "Endcord {0} Discord kurulumunda hazır. Discord'u aç ve merhaba de!",
+-                "Endcord установлен ({0}). Откройте Discord и поздоровайтесь!",
+-                "Endcord está en {0} Discord. ¡Abre Discord y saluda!",
+-                "Endcord est sur {0} Discord. Ouvrez Discord et dites bonjour !");
++                "OraculoX is on {0} Discord install(s). Open Discord and say hi!",
++                "OraculoX {0} Discord kurulumunda hazır. Discord'u aç ve merhaba de!",
++                "OraculoX установлен ({0}). Откройте Discord и поздоровайтесь!",
++                "OraculoX está en {0} Discord. ¡Abre Discord y saluda!",
++                "OraculoX est sur {0} Discord. Ouvrez Discord et dites bonjour !");
+ 
+             Add("done.banner.keptNewer",
+-                "Your Endcord {0} is newer than this installer ({1}), so it stayed. Discord is hooked up again on {2} install(s).",
+-                "Endcord {0} bu installer'dan ({1}) daha yeni, o yüzden korundu. Discord {2} kurulumda yeniden bağlandı.",
+-                "Ваш Endcord {0} новее этого установщика ({1}), поэтому он оставлен. Discord снова подключён ({2}).",
+-                "Tu Endcord {0} es más nuevo que este instalador ({1}), así que se quedó. Discord está conectado de nuevo en {2}.",
+-                "Votre Endcord {0} est plus récent que cet installateur ({1}), il a donc été gardé. Discord est reconnecté sur {2}.");
++                "Your OraculoX {0} is newer than this installer ({1}), so it stayed. Discord is hooked up again on {2} install(s).",
++                "OraculoX {0} bu installer'dan ({1}) daha yeni, o yüzden korundu. Discord {2} kurulumda yeniden bağlandı.",
++                "Ваш OraculoX {0} новее этого установщика ({1}), поэтому он оставлен. Discord снова подключён ({2}).",
++                "Tu OraculoX {0} es más nuevo que este instalador ({1}), así que se quedó. Discord está conectado de nuevo en {2}.",
++                "Votre OraculoX {0} est plus récent que cet installateur ({1}), il a donc été gardé. Discord est reconnecté sur {2}.");
+ 
+             Add("done.banner.uninstalled",
+                 "Endcord is off {0} Discord install(s). Your Endcord settings are kept.",
 diff --git a/installer/UI/InstallerWindow.cs b/installer/UI/InstallerWindow.cs
-index 62d2e59..e4e7c86 100644
+index 62d2e59..ce2fa8b 100644
 --- a/installer/UI/InstallerWindow.cs
 +++ b/installer/UI/InstallerWindow.cs
-@@ -31,16 +31,16 @@ namespace EndcordInstaller.UI
+@@ -2,7 +2,6 @@ using System;
+ using System.Collections.Generic;
+ using System.IO;
+ using Path = System.Windows.Shapes.Path;
+-using System.Reflection;
+ using System.Threading;
+ using System.Windows;
+ using System.Windows.Controls;
+@@ -31,16 +30,16 @@ namespace EndcordInstaller.UI
      // Palette and type, taken from the logo: ice-blue pixel letters, a cobalt shade, panda black and white.
      static class Ink
      {
@@ -150,7 +187,7 @@ index 62d2e59..e4e7c86 100644
          public static readonly Color Bamboo = Color.FromRgb(0x74, 0xD4, 0x9A);
          public static readonly Color Ember = Color.FromRgb(0xF0, 0x77, 0x6B);
          public static readonly Color Honey = Color.FromRgb(0xF2, 0xC1, 0x4E);
-@@ -360,7 +360,7 @@ namespace EndcordInstaller.UI
+@@ -360,7 +359,7 @@ namespace EndcordInstaller.UI
              Loc.Initialize(_prefs.Language);
              _logo = LoadLogo();
  
@@ -159,7 +196,7 @@ index 62d2e59..e4e7c86 100644
              Width = WinW;
              Height = WinH;
              ResizeMode = ResizeMode.CanMinimize;
-@@ -413,7 +413,7 @@ namespace EndcordInstaller.UI
+@@ -413,7 +412,7 @@ namespace EndcordInstaller.UI
              }
              _headerLeft.Children.Add(new TextBlock
              {
@@ -168,7 +205,7 @@ index 62d2e59..e4e7c86 100644
                  FontFamily = Ink.Display,
                  FontSize = 17,
                  FontWeight = FontWeights.SemiBold,
-@@ -1566,7 +1566,7 @@ namespace EndcordInstaller.UI
+@@ -1566,7 +1565,7 @@ namespace EndcordInstaller.UI
                  ViewportUnits = BrushMappingMode.Absolute,
                  Viewbox = new Rect(0, 0, 24, 24),
                  ViewboxUnits = BrushMappingMode.Absolute,
@@ -177,7 +214,60 @@ index 62d2e59..e4e7c86 100644
              };
              brush.Freeze();
              var r = new Rectangle { Fill = brush, IsHitTestVisible = false };
-@@ -1967,6 +1967,13 @@ namespace EndcordInstaller.UI
+@@ -1917,40 +1916,20 @@ namespace EndcordInstaller.UI
+ 
+         internal static BitmapSource LoadLogo()
+         {
+-            try
++            var mark = new DrawingVisual();
++            var pen = new Pen(Ink.Frozen(Color.FromRgb(0xFF, 0x54, 0x70)), 11);
++            pen.StartLineCap = PenLineCap.Round;
++            pen.EndLineCap = PenLineCap.Round;
++            pen.Freeze();
++            using (var dc = mark.RenderOpen())
+             {
+-                var asm = Assembly.GetExecutingAssembly();
+-                foreach (var name in asm.GetManifestResourceNames())
+-                {
+-                    if (name.EndsWith("app_logo.png", StringComparison.OrdinalIgnoreCase))
+-                    {
+-                        using (var s = asm.GetManifestResourceStream(name))
+-                        {
+-                            if (s == null) continue;
+-                            var bmp = new BitmapImage();
+-                            bmp.BeginInit();
+-                            bmp.CacheOption = BitmapCacheOption.OnLoad;
+-                            bmp.StreamSource = s;
+-                            bmp.EndInit();
+-                            bmp.Freeze();
+-                            return bmp;
+-                        }
+-                    }
+-                }
++                dc.DrawLine(pen, new Point(24, 24), new Point(72, 72));
++                dc.DrawLine(pen, new Point(72, 24), new Point(24, 72));
+             }
+-            catch { }
+-            try
+-            {
+-                string local = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "app_logo.png");
+-                if (File.Exists(local))
+-                {
+-                    var bmp = new BitmapImage(new Uri(local));
+-                    bmp.Freeze();
+-                    return bmp;
+-                }
+-            }
+-            catch { }
+-            return null;
++            var bitmap = new RenderTargetBitmap(96, 96, 96, 96, PixelFormats.Pbgra32);
++            bitmap.Render(mark);
++            bitmap.Freeze();
++            return bitmap;
+         }
+ 
+         static BitmapSource Pixelate(BitmapSource src, int size)
+@@ -1967,6 +1946,13 @@ namespace EndcordInstaller.UI
              Directory.CreateDirectory(outDir);
              Motion.Disabled = true;
              var w = new InstallerWindow(true);
@@ -191,8 +281,222 @@ index 62d2e59..e4e7c86 100644
  
              if (w._migrationClient == null)
              {
+diff --git a/scripts/buildInstaller.ps1 b/scripts/buildInstaller.ps1
+index 527d76c..094c1c8 100644
+--- a/scripts/buildInstaller.ps1
++++ b/scripts/buildInstaller.ps1
+@@ -57,14 +57,12 @@ $cscArgs = @(
+     "/optimize+",
+     "/utf8output",
+     "/out:$outExe",
+-    "/win32icon:`"$(Join-Path $repoRoot 'assets/app_icon.ico')`"",
+     "/win32manifest:`"$(Join-Path $repoRoot 'installer/app.manifest')`"",
+     "/resource:`"$(Join-Path $repoRoot 'dist\patcher.js')`",patcher.js",
+     "/resource:`"$(Join-Path $repoRoot 'dist\preload.js')`",preload.js",
+     "/resource:`"$(Join-Path $repoRoot 'dist\renderer.js')`",renderer.js",
+     "/resource:`"$(Join-Path $repoRoot 'dist\renderer.css')`",renderer.css",
+     "/resource:`"$hashFile`",payload.sha256",
+-    "/resource:`"$(Join-Path $repoRoot 'assets/app_logo.png')`",app_logo.png",
+     "/r:System.dll",
+     "/r:System.Core.dll",
+     "/r:System.IO.Compression.dll",
+diff --git a/src/components/EndcordIcons.tsx b/src/components/EndcordIcons.tsx
+index ffa5866..f72455c 100644
+--- a/src/components/EndcordIcons.tsx
++++ b/src/components/EndcordIcons.tsx
+@@ -4,7 +4,7 @@
+  * SPDX-License-Identifier: GPL-3.0-or-later
+  */
+ 
+-import { PANDA_PALETTE, PANDA_ROWS, PixelArt, SLEEPING_PANDA_ROWS } from "@components/settings/SpecialCard";
++import { PixelArt } from "@components/settings/SpecialCard";
+ import { classes } from "@utils/misc";
+ import type { IconProps } from "@utils/types";
+ import type { ReactNode } from "react";
+@@ -482,63 +482,22 @@ export const PatchHelperTabIcon = pixelIcon([
+     </>
+ )));
+ 
+-// The logo at icon size, as on the app icon: an E in ice with cobalt below it, the panda asleep on top
+-const LOGO_ROWS = [
+-    "................zzzz",
+-    "......KK....KK....z.",
+-    "......KWWWWWWK...z..",
+-    "......WWWWWWWw..zzzz",
+-    "......WKKWWKKw......",
+-    "......WKKWWKKw......",
+-    "......WWWKKWWw......",
+-    "....KKIIIIIIIIKK....",
+-    "...IIIIIIIIIIIII....",
+-    "...IIIIIIIIIIIIIS...",
+-    "...IIISSSSSSSSSSS...",
+-    "...IIIS.............",
+-    "...IIIIIIIIII.......",
+-    "...IIIIIIIIIIS......",
+-    "...IIISSSSSSSS......",
+-    "...IIIS.............",
+-    "...IIIIIIIIIIIII....",
+-    "...IIIIIIIIIIIIIS...",
+-    "....IIIIIIIIIIISS...",
+-    ".....SSSSSSSSSSS...."
+-];
+-const LOGO_PALETTE = { K: "#232C40", W: "#F3F6FB", w: "#C9D3E4", I: "#9CCBFF", S: "#3D74E0", z: "#9CCBFF" };
+-
+-/** The logo at icon size. Always in the logo's colors, not currentColor */
+-export function EndcordLogoIcon({ width = 20, className }: IconProps) {
+-    return <PixelArt className={className} rows={LOGO_ROWS} palette={LOGO_PALETTE} pixel={Math.max(1, Math.floor(Number(width) / 20))} />;
+-}
+-
+-/** The panda from the logo. Asleep by default, awake on hover */
+-export function EndcordMark({ width = 17, className, asleep }: IconProps & { asleep?: boolean; }) {
+-    return <PixelArt className={className} rows={asleep ? SLEEPING_PANDA_ROWS : PANDA_ROWS} palette={PANDA_PALETTE} pixel={Math.max(1, Math.floor(Number(width) / 17))} />;
++/** OraculoX monogram. Kept under the original exports for plugin compatibility. */
++function OraculoXMark({ width = 20, className }: IconProps) {
++    return (
++        <svg className={className} aria-hidden="true" width={width} height={width} viewBox="0 0 24 24">
++            <path d="M6 6 L18 18 M18 6 L6 18" stroke="#ff5470" strokeWidth="2.75" strokeLinecap="round" />
++        </svg>
++    );
+ }
+ 
+-const LETTERS: Record<string, string[]> = {
+-    E: ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+-    N: ["#...#", "##..#", "##..#", "#.#.#", "#..##", "#..##", "#...#"],
+-    D: ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+-    C: [".####", "#....", "#....", "#....", "#....", "#....", ".####"],
+-    O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+-    R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"]
+-};
+-
+-const LETTER_ROWS = LETTERS.E.map((_, y) => `${[..."ENDCORD"].map(letter => LETTERS[letter][y]).join(".")}.`);
+-
+-// Ice letters with a cobalt pixel to the lower right of each, like the letters in the logo
+-const WORDMARK_ROWS = [...LETTER_ROWS, ".".repeat(LETTER_ROWS[0].length)].map((row, y, all) =>
+-    [...row].map((cell, x) => cell === "#" ? "#" : all[y - 1]?.[x - 1] === "#" ? "s" : ".").join("")
++export const EndcordLogoIcon = OraculoXMark;
++export const EndcordMark = ({ width = 17, className }: IconProps & { asleep?: boolean; }) => (
++    <OraculoXMark width={width} className={className} />
+ );
+ 
+-/** The "Endcord" wordmark, in pixel letters when pixel style is on */
+ export const EndcordWordmark = ({ className }: { className?: string; }) => (
+-    <>
+-        <span className={classes(className, "ec-icon-smooth", "ec-wordmark")}>Endcord</span>
+-        <PixelArt className={classes(className, "ec-icon-pixel")} rows={WORDMARK_ROWS} palette={{ "#": "#9CCBFF", s: "#3D74E0" }} pixel={2} />
+-    </>
++    <span className={classes(className, "ec-wordmark")}>OraculoX</span>
+ );
+ 
+ // Pixel style only: the dashes, dots and plus signs around the logo
+@@ -554,5 +513,5 @@ const SPARK_ROWS = [
+ ];
+ 
+ export const LogoSparks = ({ className }: { className?: string; }) => (
+-    <PixelArt className={classes(className, "ec-icon-pixel")} rows={SPARK_ROWS} palette={{ "#": "#9CCBFF", c: "#3D74E0", d: "#33456A" }} pixel={2} />
++    <PixelArt className={classes(className, "ec-icon-pixel")} rows={SPARK_ROWS} palette={{ "#": "#ff7890", c: "#b91334", d: "#663044" }} pixel={2} />
+ );
+diff --git a/src/components/settings/SpecialCard.css b/src/components/settings/SpecialCard.css
+index cbe73d8..0e3dd9e 100644
+--- a/src/components/settings/SpecialCard.css
++++ b/src/components/settings/SpecialCard.css
+@@ -13,20 +13,20 @@
+     position: relative;
+ }
+ 
+-/* Endcord cards: the installer's night-blue palette, with one accent colour per card */
++/* OraculoX cards: the installer's crimson palette, with one accent colour per card */
+ .ec-card-root {
+-    --ec-card-accent: #9ccbff;
++    --ec-card-accent: var(--ec-ice);
+ 
+     position: relative;
+     overflow: hidden;
+     margin-bottom: 16px;
+     padding: 20px 24px;
+-    border: 1px solid rgb(156 203 255 / 16%);
++    border: 1px solid rgb(255 120 144 / 16%);
+     border-radius: 12px;
+     background:
+-        radial-gradient(circle at 1px 1px, rgb(156 203 255 / 7%) 1px, transparent 0) 0 0 / 14px 14px,
+-        linear-gradient(135deg, #1d2b46 0%, #162137 45%, #10182a 100%);
+-    color: #f3f6fb;
++        radial-gradient(circle at 1px 1px, rgb(255 120 144 / 7%) 1px, transparent 0) 0 0 / 14px 14px,
++        linear-gradient(135deg, var(--ec-panel-hi) 0%, var(--ec-panel) 45%, var(--ec-night) 100%);
++    color: var(--ec-paper);
+ }
+ 
+ /* thin accent line along the top edge */
+@@ -44,7 +44,7 @@
+ }
+ 
+ .ec-card-accent-honey {
+-    --ec-card-accent: #f2c14e;
++    --ec-card-accent: var(--ec-ice);
+ }
+ 
+ .ec-card-body {
+@@ -63,7 +63,7 @@
+     font-size: 18px;
+     font-weight: 700;
+     line-height: 1.25;
+-    color: #f3f6fb;
++    color: var(--ec-paper);
+ }
+ 
+ .ec-card-subtitle {
+@@ -78,7 +78,7 @@
+     max-width: 62ch;
+     font-size: 14px;
+     line-height: 1.5;
+-    color: #b3bfd4;
++    color: var(--ec-mist);
+     white-space: pre-line;
+ }
+ 
+@@ -95,9 +95,9 @@
+     place-items: center;
+     width: 96px;
+     height: 96px;
+-    border: 1px solid rgb(156 203 255 / 12%);
++    border: 1px solid rgb(255 120 144 / 12%);
+     border-radius: 16px;
+-    background: #10182a;
++    background: var(--ec-night);
+ }
+ 
+ .ec-card-heart {
+@@ -148,23 +148,23 @@
+ }
+ 
+ .ec-card-button-primary {
+-    background: #3d74e0;
++    background: var(--ec-cobalt);
+     color: #fff;
+ }
+ 
+ .ec-card-button-primary:hover {
+-    background: #5288f0;
++    background: var(--ec-cobalt-hi);
+ }
+ 
+ .ec-card-button-secondary {
+-    border-color: rgb(156 203 255 / 22%);
++    border-color: rgb(255 120 144 / 22%);
+     background: transparent;
+-    color: #dbe6f7;
++    color: var(--ec-paper);
+ }
+ 
+ .ec-card-button-secondary:hover {
+-    border-color: rgb(156 203 255 / 45%);
+-    background: rgb(156 203 255 / 6%);
++    border-color: rgb(255 120 144 / 45%);
++    background: rgb(255 120 144 / 6%);
+ }
+ 
+ .ec-card-button svg {
 diff --git a/src/components/settings/tabs/endcord/index.tsx b/src/components/settings/tabs/endcord/index.tsx
-index 5ffab34..3ac2772 100644
+index 5ffab34..7b19b8e 100644
 --- a/src/components/settings/tabs/endcord/index.tsx
 +++ b/src/components/settings/tabs/endcord/index.tsx
 @@ -10,7 +10,7 @@ import { openNotificationLogModal } from "@api/Notifications/notificationLog";
@@ -204,7 +508,15 @@ index 5ffab34..3ac2772 100644
  import { FormSwitch } from "@components/FormSwitch";
  import { Heart } from "@components/Heart";
  import { GithubIcon } from "@components/Icons";
-@@ -142,7 +142,8 @@ function Header() {
+@@ -136,13 +136,14 @@ function Header() {
+ 
+     return (
+         <header className={cl("header")}>
+-            {/* Panda is asleep until hovered */}
+-            <button className={cl("logo")} aria-label={t("Boop the panda")} onClick={boop}>
++            {/* OraculoX mark, not the upstream logo. */}
++            <button className={cl("logo")} aria-label="OraculoX" onClick={boop}>
+                 <EndcordMark width={51} asleep />
                  <EndcordMark width={51} />
              </button>
              <div className={cl("heading")}>
@@ -254,6 +566,56 @@ index bd5542b..661b523 100644
  }
  
  .ec-home-version {
+diff --git a/src/components/welcome/index.tsx b/src/components/welcome/index.tsx
+index c645327..cb99639 100644
+--- a/src/components/welcome/index.tsx
++++ b/src/components/welcome/index.tsx
+@@ -142,9 +142,9 @@ function Hello({ pluginCount }: { pluginCount: number; }) {
+                 <span className={cl("zz")}><span>z</span><span>z</span></span>
+                 <span className={cl("panda")}><EndcordMark width={102} asleep={!awake} /></span>
+             </span>
+-            <h1 className={classes(cl("title"), cl("in"))} style={at(0)}>{t("Welcome to Endcord")}</h1>
++            <h1 className={classes(cl("title"), cl("in"))} style={at(0)}>{t("Welcome to OraculoX")}</h1>
+             <p className={classes(cl("lead"), cl("in"))} style={at(1)}>
+-                {t("Two quick choices: how Discord looks, and what Endcord adds to it. You can change both later in Settings.")}
++                {t("Two quick choices: how Discord looks, and what OraculoX adds to it. You can change both later in Settings.")}
+             </p>
+             <p className={classes(cl("meta"), cl("in"))} style={at(2)}>
+                 <span>{t("{count} plugins", { count: pluginCount })}</span>
+@@ -261,7 +261,7 @@ function Done({ added, restartNeeded }: { added: number; restartNeeded: boolean;
+                         {added ? t("{count} plugins are on", { count }) : t("You're set")}
+                     </h2>
+                     <p className={classes(cl("text"), cl("in"))} style={at(1)}>
+-                        {added ? t("Endcord is ready. Everything you picked can be changed in Settings.") : t("No plugins yet. They're all waiting in Settings.")}
++                        {added ? t("OraculoX is ready. Everything you picked can be changed in Settings.") : t("No plugins yet. They're all waiting in Settings.")}
+                     </p>
+                     {restartNeeded && (
+                         <p className={classes(cl("note"), cl("in"))} style={at(2)}>
+@@ -274,7 +274,7 @@ function Done({ added, restartNeeded }: { added: number; restartNeeded: boolean;
+             <p className={classes(cl("label"), cl("in"))} style={at(3)}>{t("Good to know")}</p>
+             <dl className={cl("facts")}>
+                 <Fact index={4} label={t("Control Center")}>
+-                    {t("The panda at the top of the window opens it: looks, profiles, Game Mode and memory in one place.")}
++                    {t("The X at the top of the window opens it: looks, profiles, Game Mode and memory in one place.")}
+                 </Fact>
+                 {isPluginEnabled("CommandPalette") && (
+                     <Fact index={5} label={paletteKeys.map(key => <kbd key={key} className={cl("key")}>{key}</kbd>)}>
+@@ -484,13 +484,13 @@ function Welcome({ onClosed }: { onClosed(): void; }) {
+             role="dialog"
+             aria-modal="true"
+             aria-hidden={away || undefined}
+-            aria-label={t("Welcome to Endcord")}
++            aria-label={t("Welcome to OraculoX")}
+         >
+             <div ref={card} className={cl("card")}>
+                 <header className={cl("header")}>
+                     <span className={cl("brand")}>
+                         <EndcordMark width={17} />
+-                        Endcord
++                        OraculoX
+                     </span>
+                     {step !== Step.Hello && (
+                         <Steps
 diff --git a/src/endcordUi.css b/src/endcordUi.css
 index 09f8f8e..a3a60ef 100644
 --- a/src/endcordUi.css
@@ -315,6 +677,19 @@ index 281c61d..832b3a7 100644
              buildLayout: () => endcordEntries
          };
  
+diff --git a/src/plugins/endcordToolbox/ControlCenter.tsx b/src/plugins/endcordToolbox/ControlCenter.tsx
+index 4d79c15..c727b0b 100644
+--- a/src/plugins/endcordToolbox/ControlCenter.tsx
++++ b/src/plugins/endcordToolbox/ControlCenter.tsx
+@@ -153,7 +153,7 @@ function Brand({ onSettings }: { onSettings(): void; }) {
+             <LogoSparks className={cl("sparks")} />
+             <button
+                 className={cl("boop")}
+-                aria-label={t("Boop the panda")}
++                aria-label="OraculoX"
+                 onClick={() => {
+                     setAwake(true);
+                     boop();
 diff --git a/src/plugins/themeStudio/design.ts b/src/plugins/themeStudio/design.ts
 index 6df87ba..79f11b8 100644
 --- a/src/plugins/themeStudio/design.ts
@@ -328,10 +703,10 @@ index 6df87ba..79f11b8 100644
      { name: "Neon", design: { accent: "#ff3d9a", background: "#140b1f", radius: 0.75, glass: 14 } },
      { name: "Forest", design: { accent: "#74d49a", background: "#102018", radius: 1, glass: 8 } },
 diff --git a/test/ui.mjs b/test/ui.mjs
-index e767460..9211564 100644
+index e767460..1ae49cc 100644
 --- a/test/ui.mjs
 +++ b/test/ui.mjs
-@@ -57,6 +57,18 @@ function check(name, ok, detail = "") {
+@@ -57,6 +57,30 @@ function check(name, ok, detail = "") {
      if (!ok) failed++;
  }
  
@@ -346,6 +721,18 @@ index e767460..9211564 100644
 +check("OraculoX installer has the same red and black palette", installerUi.includes('Title = "Instalador OraculoX"')
 +    && installerUi.includes("Color Night = Color.FromRgb(0x09, 0x07, 0x09)")
 +    && installerUi.includes("Color Cobalt = Color.FromRgb(0xB9, 0x13, 0x34)"));
++
++const marks = readFileSync(join(ROOT, "src/components/EndcordIcons.tsx"), "utf-8");
++const welcome = readFileSync(join(ROOT, "src/components/welcome/index.tsx"), "utf-8");
++const installerBuild = readFileSync(join(ROOT, "scripts/buildInstaller.ps1"), "utf-8");
++check("OraculoX uses its own monogram in Settings and the welcome flow",
++    marks.includes("EndcordLogoIcon = OraculoXMark")
++    && marks.includes(">OraculoX</span>") && !marks.includes("const LOGO_ROWS")
++    && welcome.includes("Welcome to OraculoX"));
++check("The Windows installer does not load or embed the Endcord logo",
++    installerUi.includes("var mark = new DrawingVisual()")
++    && !installerUi.includes("app_logo.png") && !installerBuild.includes("app_logo.png")
++    && !installerBuild.includes("app_icon.ico"));
 +
  // ---- Which release gets announced --------------------------------------------------------------------------
  check("versions compare as numbers", m.compareVersions("4.0.33", "4.0.9") > 0 && m.compareVersions("4.1.0", "4.0.33") > 0);
