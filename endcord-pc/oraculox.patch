@@ -513,19 +513,32 @@ index cbe73d8..0e3dd9e 100644
  
  .ec-card-button svg {
 diff --git a/src/components/settings/tabs/endcord/index.tsx b/src/components/settings/tabs/endcord/index.tsx
-index 5ffab34..7b19b8e 100644
+index 5ffab34..89841d3 100644
 --- a/src/components/settings/tabs/endcord/index.tsx
 +++ b/src/components/settings/tabs/endcord/index.tsx
-@@ -10,7 +10,7 @@ import { openNotificationLogModal } from "@api/Notifications/notificationLog";
+@@ -9,17 +9,15 @@ import "./styles.css?screen";
+ import { openNotificationLogModal } from "@api/Notifications/notificationLog";
  import { isPluginEnabled, plugins } from "@api/PluginManager";
  import { BadgeDateFormat, useSettings } from "@api/Settings";
- import { boop, floatHearts, tapVersion } from "@components/delight";
+-import { boop, floatHearts, tapVersion } from "@components/delight";
 -import { CodeIcon, EndcordMark, EndcordWordmark, FolderPixelIcon, ListIcon, RestartPixelIcon } from "@components/EndcordIcons";
++import { boop, tapVersion } from "@components/delight";
 +import { CodeIcon, EndcordMark, FolderPixelIcon, ListIcon, RestartPixelIcon } from "@components/EndcordIcons";
  import { FormSwitch } from "@components/FormSwitch";
- import { Heart } from "@components/Heart";
- import { GithubIcon } from "@components/Icons";
-@@ -136,13 +136,14 @@ function Header() {
+-import { Heart } from "@components/Heart";
+-import { GithubIcon } from "@components/Icons";
+-import { HEART_PALETTE, HEART_ROWS, PANDA_PALETTE, PANDA_ROWS, PixelArt, SpecialCard } from "@components/settings/SpecialCard";
++import { PANDA_PALETTE, PANDA_ROWS, PixelArt, SpecialCard } from "@components/settings/SpecialCard";
+ import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
+ import { openContributorModal } from "@components/settings/tabs/plugins/ContributorModal";
+ import { formatShortDate } from "@plugins/_api/badges/discordBadges";
+ import SettingsPlugin from "@plugins/_core/settings";
+-import { IS_WINDOWS, REPO_URL } from "@utils/constants";
++import { IS_WINDOWS } from "@utils/constants";
+ import { classNameFactory } from "@utils/css";
+ import { setEndcordLanguage, SUPPORTED_LANGUAGES, useI18n } from "@utils/i18n";
+ import { identity, isPluginDev } from "@utils/misc";
+@@ -136,13 +134,14 @@ function Header() {
  
      return (
          <header className={cl("header")}>
@@ -543,7 +556,50 @@ index 5ffab34..7b19b8e 100644
                  <button className={cl("version")} onClick={tapVersion}>
                      v{VERSION} · {gitHash.slice(0, 7)}
                  </button>
-@@ -362,6 +363,12 @@ function EndcordSettings() {
+@@ -164,7 +163,6 @@ function QuickActions() {
+             <Action Icon={CodeIcon} text={t("Edit QuickCSS")} onClick={() => EndcordNative.quickCss.openEditor()} />
+             {!IS_WEB && <Action Icon={RestartPixelIcon} text={t("Relaunch Discord")} onClick={relaunch} />}
+             {!IS_WEB && <Action Icon={FolderPixelIcon} text={t("Open Settings Folder")} onClick={() => EndcordNative.settings.openFolder()} />}
+-            <Action Icon={GithubIcon} text={t("View Source Code")} onClick={() => EndcordNative.native.openExternal(REPO_URL)} />
+         </div>
+     );
+ }
+@@ -311,7 +309,7 @@ function Advanced() {
+     );
+ }
+ 
+-/** Contributor and donate cards at the top of the tab */
++/** Contributor card at the top of the tab */
+ function Cards() {
+     const { t } = useI18n();
+     const user = UserStore?.getCurrentUser();
+@@ -332,25 +330,6 @@ function Cards() {
+                     }
+                 />
+             )}
+-            <SpecialCard
+-                accent="honey"
+-                title={t("Support Endcord")}
+-                subtitle={t("Free and open source, always")}
+-                description={t("Endcord is built in our spare time. If it makes Discord better for you, a donation helps us keep testing, translating and shipping new features.")}
+-                art={<span className="ec-card-heart" onClick={event => floatHearts(event.currentTarget)}><PixelArt rows={HEART_ROWS} palette={HEART_PALETTE} pixel={7} /></span>}
+-                actions={
+-                    <>
+-                        <button className="ec-card-button ec-card-button-primary" onClick={() => EndcordNative.native.openExternal(REPO_URL)}>
+-                            <Heart />
+-                            {t("Donate")}
+-                        </button>
+-                        <button className="ec-card-button ec-card-button-secondary" onClick={() => EndcordNative.native.openExternal(REPO_URL)}>
+-                            <GithubIcon />
+-                            {t("Star on GitHub")}
+-                        </button>
+-                    </>
+-                }
+-            />
+         </>
+     );
+ }
+@@ -362,6 +341,12 @@ function EndcordSettings() {
              {IS_STANDALONE && !IS_UPDATER_DISABLED && <SecurityStatus />}
              <Cards />
              <QuickActions />
@@ -556,7 +612,7 @@ index 5ffab34..7b19b8e 100644
              <General />
              <Appearance />
              <Window />
-@@ -372,4 +379,4 @@ function EndcordSettings() {
+@@ -372,4 +357,4 @@ function EndcordSettings() {
      );
  }
  
@@ -720,10 +776,10 @@ index 6df87ba..79f11b8 100644
      { name: "Neon", design: { accent: "#ff3d9a", background: "#140b1f", radius: 0.75, glass: 14 } },
      { name: "Forest", design: { accent: "#74d49a", background: "#102018", radius: 1, glass: 8 } },
 diff --git a/test/ui.mjs b/test/ui.mjs
-index e767460..1ae49cc 100644
+index e767460..2867342 100644
 --- a/test/ui.mjs
 +++ b/test/ui.mjs
-@@ -57,6 +57,30 @@ function check(name, ok, detail = "") {
+@@ -57,6 +57,35 @@ function check(name, ok, detail = "") {
      if (!ok) failed++;
  }
  
@@ -750,6 +806,11 @@ index e767460..1ae49cc 100644
 +    installerUi.includes("var mark = new DrawingVisual()")
 +    && !installerUi.includes("app_logo.png") && !installerBuild.includes("app_logo.png")
 +    && !installerBuild.includes("app_icon.ico"));
++
++const oraculoSettings = readFileSync(join(ROOT, "src/components/settings/tabs/endcord/index.tsx"), "utf-8");
++check("OraculoX keeps useful shortcuts without donation or GitHub links",
++    ["Support Endcord", "Donate", "Star on GitHub", "View Source Code", "openExternal(REPO_URL)"].every(label => !oraculoSettings.includes(label))
++    && ["Notification Log", "Edit QuickCSS", "Relaunch Discord", "Open Settings Folder"].every(label => oraculoSettings.includes(label)));
 +
  // ---- Which release gets announced --------------------------------------------------------------------------
  check("versions compare as numbers", m.compareVersions("4.0.33", "4.0.9") > 0 && m.compareVersions("4.1.0", "4.0.33") > 0);
