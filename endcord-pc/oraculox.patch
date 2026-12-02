@@ -18,7 +18,7 @@ index 73039ef..7a05dbb 100644
  [assembly: AssemblyTrademark("")]
  [assembly: AssemblyCulture("")]
 diff --git a/installer/Localization/Loc.cs b/installer/Localization/Loc.cs
-index edf49aa..19d2d77 100644
+index edf49aa..28c9173 100644
 --- a/installer/Localization/Loc.cs
 +++ b/installer/Localization/Loc.cs
 @@ -145,11 +145,11 @@ namespace EndcordInstaller.Localization
@@ -119,6 +119,23 @@ index edf49aa..19d2d77 100644
  
              Add("action.cancel",
                  "Cancel",
+@@ -469,11 +469,11 @@ namespace EndcordInstaller.Localization
+             Add("status.waitingLockedFile", "Waiting for locked file: {0}", "Kilitli dosya bekleniyor: {0}", "Ожидание файла: {0}", "Esperando archivo: {0}", "Attente du fichier : {0}");
+ 
+             Add("status.installComplete",
+-                "All set! Endcord is here",
+-                "Hepsi tamam! Endcord burada",
+-                "Готово! Endcord на месте",
+-                "¡Listo! Endcord ya está aquí",
+-                "Et voilà ! Endcord est là");
++                "All set! OraculoX is here",
++                "Hepsi tamam! OraculoX burada",
++                "Готово! OraculoX на месте",
++                "¡Listo! OraculoX ya está aquí",
++                "Et voilà ! OraculoX est là");
+             Add("status.updateComplete",
+                 "Fresh and updated!",
+                 "Tertemiz güncellendi!",
 @@ -494,18 +494,18 @@ namespace EndcordInstaller.Localization
                  "Retour au Discord d'origine");
  
