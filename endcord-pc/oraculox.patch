@@ -1,0 +1,114 @@
+diff --git a/src/components/settings/tabs/endcord/index.tsx b/src/components/settings/tabs/endcord/index.tsx
+index 5ffab34..3ac2772 100644
+--- a/src/components/settings/tabs/endcord/index.tsx
++++ b/src/components/settings/tabs/endcord/index.tsx
+@@ -10,7 +10,7 @@ import { openNotificationLogModal } from "@api/Notifications/notificationLog";
+ import { isPluginEnabled, plugins } from "@api/PluginManager";
+ import { BadgeDateFormat, useSettings } from "@api/Settings";
+ import { boop, floatHearts, tapVersion } from "@components/delight";
+-import { CodeIcon, EndcordMark, EndcordWordmark, FolderPixelIcon, ListIcon, RestartPixelIcon } from "@components/EndcordIcons";
++import { CodeIcon, EndcordMark, FolderPixelIcon, ListIcon, RestartPixelIcon } from "@components/EndcordIcons";
+ import { FormSwitch } from "@components/FormSwitch";
+ import { Heart } from "@components/Heart";
+ import { GithubIcon } from "@components/Icons";
+@@ -142,7 +142,8 @@ function Header() {
+                 <EndcordMark width={51} />
+             </button>
+             <div className={cl("heading")}>
+-                <EndcordWordmark className={cl("wordmark")} />
++                <strong className={cl("oraculox-title")}>OraculoX</strong>
++                <span className={cl("version")}>Base: Endcord</span>
+                 <button className={cl("version")} onClick={tapVersion}>
+                     v{VERSION} · {gitHash.slice(0, 7)}
+                 </button>
+@@ -362,6 +363,12 @@ function EndcordSettings() {
+             {IS_STANDALONE && !IS_UPDATER_DISABLED && <SecurityStatus />}
+             <Cards />
+             <QuickActions />
++            <Group title="Acompanhamento voluntário">
++                <Row title="Coleira OraculoX" description="Com o bot no servidor, configure os dois IDs com /coleira-configurar e ative com /coleira. A pessoa só acompanha depois de usar /seguir na mesma chamada e pode cancelar com /parar." />
++            </Group>
++            <Group title="Missões e Orbs">
++                <Row title="Progresso real" description="No Discord, abra Descobrir → Missões para ver os requisitos e acompanhar o progresso." />
++            </Group>
+             <General />
+             <Appearance />
+             <Window />
+@@ -372,4 +379,4 @@ function EndcordSettings() {
+     );
+ }
+ 
+-export default wrapTab(EndcordSettings, "Endcord Settings");
++export default wrapTab(EndcordSettings, "OraculoX");
+diff --git a/src/components/settings/tabs/endcord/styles.css b/src/components/settings/tabs/endcord/styles.css
+index bd5542b..661b523 100644
+--- a/src/components/settings/tabs/endcord/styles.css
++++ b/src/components/settings/tabs/endcord/styles.css
+@@ -60,13 +60,10 @@
+     min-width: 0;
+ }
+ 
+-.ec-home-wordmark.ec-icon-smooth {
++.ec-home-oraculox-title {
++    color: #ff5470;
+     font-size: 28px;
+-}
+-
+-.ec-home-wordmark.ec-icon-pixel {
+-    width: auto;
+-    height: 24px;
++    font-weight: 800;
+ }
+ 
+ .ec-home-version {
+diff --git a/src/plugins/_core/settings.tsx b/src/plugins/_core/settings.tsx
+index 281c61d..832b3a7 100644
+--- a/src/plugins/_core/settings.tsx
++++ b/src/plugins/_core/settings.tsx
+@@ -207,8 +207,8 @@ export default definePlugin({
+         const endcordEntries: SettingsLayoutNode[] = [
+             buildEntry({
+                 key: "endcord_main",
+-                title: "Endcord",
+-                panelTitle: "Endcord Settings",
++                title: "OraculoX",
++                panelTitle: "OraculoX",
+                 Component: EndcordTab,
+                 Icon: EndcordLogoIcon
+             }),
+@@ -268,7 +268,7 @@ export default definePlugin({
+         const endcordSection: SettingsLayoutNode = {
+             key: "endcord_section",
+             type: LayoutTypes.SECTION,
+-            useTitle: () => t("Endcord Settings"),
++            useTitle: () => "OraculoX",
+             buildLayout: () => endcordEntries
+         };
+ 
+diff --git a/src/plugins/themeStudio/design.ts b/src/plugins/themeStudio/design.ts
+index 6df87ba..79f11b8 100644
+--- a/src/plugins/themeStudio/design.ts
++++ b/src/plugins/themeStudio/design.ts
+@@ -46,6 +46,7 @@ export const DISCORD_DESIGN: ThemeDesign = { accent: "", background: "", radius:
+ 
+ export const PRESETS: { name: string; design: ThemeDesign; }[] = ([
+     { name: "Discord", design: DISCORD_DESIGN },
++    { name: "OraculoX", design: { accent: "#b91334", background: "#050305", radius: 1.2, glass: 0 } },
+     { name: "Midnight", design: { accent: "#7aa2ff", background: "#0d1424", radius: 1, glass: 10 } },
+     { name: "Neon", design: { accent: "#ff3d9a", background: "#140b1f", radius: 0.75, glass: 14 } },
+     { name: "Forest", design: { accent: "#74d49a", background: "#102018", radius: 1, glass: 8 } },
+diff --git a/test/ui.mjs b/test/ui.mjs
+index e767460..15dc2da 100644
+--- a/test/ui.mjs
++++ b/test/ui.mjs
+@@ -57,6 +57,10 @@ function check(name, ok, detail = "") {
+     if (!ok) failed++;
+ }
+ 
++const oraculoPreset = m.PRESETS.find(({ name }) => name === "OraculoX")?.design;
++check("OraculoX adds black and crimson without replacing the Discord default", oraculoPreset?.accent === "#b91334"
++    && oraculoPreset?.background === "#050305" && m.PRESETS[0].design.accent === "");
++
+ // ---- Which release gets announced --------------------------------------------------------------------------
+ check("versions compare as numbers", m.compareVersions("4.0.33", "4.0.9") > 0 && m.compareVersions("4.1.0", "4.0.33") > 0);
+ check("equal versions compare equal", m.compareVersions("4.1.0", "4.1") === 0);
