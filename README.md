@@ -1,4 +1,18 @@
-# ORACULO X — DiscordUtils Mod (experimental)
+# OraculoX PC para Windows
+
+Abra o PowerShell no Windows e execute o comando abaixo para abrir o instalador gráfico.
+
+```powershell
+irm https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/main/instalar-global.ps1 | iex
+```
+
+O script confere o SHA-256 do pacote e do executável antes de abrir a janela **Instalador OraculoX**. Use a janela para escolher a instalação do Discord e confirmar a operação. O instalador também oferece reparo e desinstalação. A compilação atual não tem assinatura Authenticode.
+
+[Script do PowerShell](instalar-global.ps1) · [Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/30fc5f84bd27ccec73277f98fa4e3d6c6e0ae0f9/distribuicao/windows) · [Fontes da versão de PC](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/3414270603aff53e46c342e105a126812732ac4c/endcord-pc)
+
+## DiscordUtils Mod (projeto anterior)
+
+As seções abaixo documentam o complemento anterior, preservado nas pastas `discordutils-global` e `discordutils-plus`.
 
 **Tema:** preto + vermelho carmesim. O instalador passou a usar o renderer GLOBAL do Oraculo X; preserva a aba **Missoes**, o acompanhamento de **Orbs** e as demais funcoes do arquivo `discordutils-global/renderer.js`, sem instalar um segundo interceptor de voz.
 
@@ -30,16 +44,6 @@ Clique **Salvar vinculo dos dois IDs**, depois **Ligar**. O bot exige os dois ID
 **O participante do primeiro ID deve consentir no Discord com `/seguir`, na mesma chamada do lider.** Para cancelar basta usar `/parar`, sair ou mudar de canal manualmente. Ninguem sera puxado de volta a contragosto.
 
 O painel nao pede token nem chave. Para rodar o **bot oficial** em segundo plano na sua propria maquina, configure `coleira-bot/.env` com `DISCORD_BOT_TOKEN` (token do **bot**, nunca o seu pessoal), `DISCORD_GUILD_ID` e `DISCORD_OWNER_ID` (conta administradora do painel, separada dos dois IDs escolhidos). Veja o [guia da Coleira](coleira-bot/README.md).
-
-## Instalar / atualizar
-
-Revise [instalar-global.ps1](instalar-global.ps1) antes de executar qualquer script remoto. No PowerShell:
-
-```powershell
-irm https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/main/instalar-global.ps1 | iex
-```
-
-Na janela **ORACULO X**, escolha **Instalar / Atualizar** (ou **Reparar** para reaplicar). O instalador verifica SHA-256 do renderer e da ponte nativa. A instalacao pode fechar e reabrir o Discord **uma vez** para carregar arquivos novos; o uso normal dos botoes Fake Mute e Fake Voice nao requer reinicio. **Desinstalar** restaura o cliente.
 
 O repositório inclui um plugin Vencord **opcional, separado**, em [vencord-userplugin/oraculoXFakeVoice](vencord-userplugin/). Depois de compilado e ativado, alternar `fakeMute` e `fakeDeafen` nele nao exige reinicio, mas ativar pela primeira vez um plugin Vencord com patch pode exigir.
 

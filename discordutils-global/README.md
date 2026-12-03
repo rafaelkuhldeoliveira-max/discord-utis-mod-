@@ -10,15 +10,9 @@ Integrado ao painel original do DiscordUtils. Aba **Mod**, com controles separad
 - A prévia visual **não prova** que outros usuários receberam o estado. O painel distingue mensagem enviada de estado confirmado.
 - O áudio não é modificado diretamente pelo plugin, mas o servidor ou cliente Discord pode bloquear/alterar o áudio ao receber estados de mute/deafen.
 
-## Instalação
-1. Feche o Discord completamente.
-2. Abra Windows PowerShell e execute:
+## Versão deste complemento
 
-```powershell
-irm 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/main/instalar-global.ps1' | iex
-```
-3. No instalador original preservado, clique **Instalar / Atualizar**.
-4. Abra Discord Utils → **Mod**. Configure Fake Mute e Fake Voice de forma independente.
+Esta pasta preserva o DiscordUtils Global Mod. O comando público `instalar-global.ps1` agora abre o instalador do OraculoX PC para Windows. [Acesse as instruções atuais](../README.md).
 
 ## Diagnóstico
 No console de desenvolvedor (com o Discord carregado), rode:

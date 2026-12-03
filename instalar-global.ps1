@@ -1,33 +1,73 @@
-# DiscordUtils+ — Menu grafico original (Instalar / Atualizar, Reparar, Desinstalar).
-# Uso: irm https://tinyurl.com/Discord-Mod-v1 | iex
+# OraculoX PC | Windows PowerShell 5.1 ou PowerShell 7 no Windows.
+# O menu do instalador permite escolher o cliente e confirmar a operacao.
 [CmdletBinding()]
-param(
-    [switch]$Reparar,
-    [switch]$Desinstalar,
-    [switch]$NaoReiniciar
-)
-$ErrorActionPreference = 'Stop'
-$ProgressPreference = 'SilentlyContinue'
-if ($Reparar -and $Desinstalar) { throw 'Escolha apenas Reparar ou Desinstalar.' }
-try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
-$guiUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/main/discordutils-plus/instalador-gui.ps1'
-$tempDir = Join-Path $env:TEMP 'DiscordUtilsPlus-boot'
-New-Item -Path $tempDir -ItemType Directory -Force | Out-Null
-$scriptPath = Join-Path $tempDir 'instalador-gui.ps1'
-Write-Host '[DiscordUtils+] Baixando instalador com menu grafico...' -ForegroundColor Cyan
-Invoke-WebRequest -UseBasicParsing -Uri $guiUrl -OutFile $scriptPath
-if (-not (Test-Path -LiteralPath $scriptPath) -or (Get-Item -LiteralPath $scriptPath).Length -lt 20000) {
-    throw 'Falha ao baixar instalador grafico completo.'
-}
-if ($Reparar -or $Desinstalar) {
-    $parametros = @{ Action = $(if ($Desinstalar) { 'uninstall' } else { 'repair' }) }
-    if ($NaoReiniciar) { $parametros.NoRestart = $true }
-    & $scriptPath @parametros
-} else {
-    $ps = Join-Path $PSHOME 'powershell.exe'
-    if (-not (Test-Path -LiteralPath $ps)) { $ps = 'powershell.exe' }
-    $args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ("`"" + $scriptPath + "`""))
-    if ($NaoReiniciar) { $args += '-NoRestart' }
-    Start-Process -FilePath $ps -WindowStyle Hidden -ArgumentList $args
-    Write-Host '[DiscordUtils+] Menu aberto: Instalar / Atualizar, Reparar, Desinstalar.' -ForegroundColor Green
+param()
+
+& {
+    $ErrorActionPreference = 'Stop'
+    $ProgressPreference = 'SilentlyContinue'
+
+    $pacoteUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/30fc5f84bd27ccec73277f98fa4e3d6c6e0ae0f9/distribuicao/windows/OraculoX-Windows.zip'
+    $shaPacote = 'ab4381376c862dcafe1a845c268aba64b16e68bacaeb37398107879fb7d007d0'
+    $shaInstalador = '2b49a9f19ae4972713e4595388b974082ccc54b32d65ebe6e25702a8c485eb5a'
+    $nomeInstalador = 'OraculoX-Installer.exe'
+
+    function Ler-Sha256([IO.Stream]$fluxo) {
+        $algoritmo = [Security.Cryptography.SHA256]::Create()
+        try {
+            return [BitConverter]::ToString($algoritmo.ComputeHash($fluxo)).Replace('-', '')
+        } finally { $algoritmo.Dispose() }
+    }
+
+    if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
+        throw 'Este instalador requer o Windows.'
+    }
+
+    $temp = Join-Path ([IO.Path]::GetTempPath()) ('OraculoX-PC-' + [guid]::NewGuid().ToString('N'))
+    $zip = Join-Path $temp 'OraculoX-Windows.zip'
+    $exe = Join-Path $temp $nomeInstalador
+    $tlsAnterior = [Net.ServicePointManager]::SecurityProtocol
+    New-Item -Path $temp -ItemType Directory | Out-Null
+    try {
+        if ($PSVersionTable.PSEdition -eq 'Desktop') {
+            [Net.ServicePointManager]::SecurityProtocol = $tlsAnterior -bor [Net.SecurityProtocolType]::Tls12
+        }
+
+        Write-Host 'OraculoX PC: baixando o instalador para Windows...'
+        Invoke-WebRequest -UseBasicParsing -Uri $pacoteUrl -OutFile $zip
+
+        Add-Type -AssemblyName System.IO.Compression
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $arquivo = [IO.File]::OpenRead($zip)
+        try {
+            if ((Ler-Sha256 $arquivo) -ne $shaPacote) {
+                throw 'O SHA-256 do pacote difere do publicado. Download interrompido.'
+            }
+            $arquivo.Position = 0
+            $pacote = [IO.Compression.ZipArchive]::new($arquivo, [IO.Compression.ZipArchiveMode]::Read, $true)
+            try {
+                $entrada = $pacote.GetEntry($nomeInstalador)
+                if ($null -eq $entrada) { throw 'O pacote veio sem o instalador do OraculoX PC.' }
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entrada, $exe)
+            } finally { $pacote.Dispose() }
+        } finally { $arquivo.Dispose() }
+
+        # Preserve a origem da Internet ao extrair o executavel.
+        Set-Content -LiteralPath $exe -Stream Zone.Identifier -Encoding Ascii -Value '[ZoneTransfer]', 'ZoneId=3'
+        $binario = [IO.File]::OpenRead($exe)
+        try {
+            if ((Ler-Sha256 $binario) -ne $shaInstalador) {
+                throw 'O SHA-256 do executavel difere do publicado. Abertura cancelada.'
+            }
+            Write-Host 'OraculoX PC: SHA-256 conferido. Abrindo o menu do instalador...'
+            $processo = Start-Process -FilePath $exe -WorkingDirectory $temp -PassThru -Wait
+            if ($processo.ExitCode -ne 0) { throw "O instalador encerrou com o codigo $($processo.ExitCode)." }
+        } finally { $binario.Dispose() }
+    } finally {
+        if ($PSVersionTable.PSEdition -eq 'Desktop') { [Net.ServicePointManager]::SecurityProtocol = $tlsAnterior }
+        foreach ($item in @($exe, $zip)) {
+            if ([IO.File]::Exists($item)) { [IO.File]::Delete($item) }
+        }
+        if ([IO.Directory]::GetFileSystemEntries($temp).Length -eq 0) { [IO.Directory]::Delete($temp) }
+    }
 }
