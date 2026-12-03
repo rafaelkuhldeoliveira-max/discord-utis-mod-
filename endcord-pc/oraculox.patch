@@ -1690,7 +1690,7 @@ index 922df15..b7bc516 100644
                  }
              }
 diff --git a/src/plugins/_core/settings.tsx b/src/plugins/_core/settings.tsx
-index 281c61d..893bf44 100644
+index 281c61d..599d28e 100644
 --- a/src/plugins/_core/settings.tsx
 +++ b/src/plugins/_core/settings.tsx
 @@ -9,6 +9,10 @@ import { definePluginSettings } from "@api/Settings";
@@ -1699,8 +1699,8 @@ index 281c61d..893bf44 100644
  import { BackupAndRestoreTab, DiagnosticsTab, EndcordTab, PatchHelperTab, PluginsTab, ThemesTab, UpdaterTab } from "@components/settings/tabs";
 +import VoiceTab from "@components/settings/tabs/voice";
 +import QuestsTab, { openQuestDashboard } from "@components/settings/tabs/quests";
-+import { mountQuestShortcut } from "./oraculoxQuestShortcut";
-+import "./oraculoxQuestShortcut.css";
++import { mountQuestShortcut } from "@components/settings/tabs/quests/shortcut";
++import "@components/settings/tabs/quests/shortcut.css";
  import { Devs } from "@utils/constants";
  import { isTruthy } from "@utils/guards";
  import { t } from "@utils/i18n";
@@ -2702,11 +2702,11 @@ index 6d5ce49..c1d1d24 100644
                      onClick={() => openSettings()}
                      className={cl("info-button")}
                  >
-diff --git a/src/plugins/_core/oraculoxQuestShortcut.ts b/src/plugins/_core/oraculoxQuestShortcut.ts
+diff --git a/src/components/settings/tabs/quests/shortcut.ts b/src/components/settings/tabs/quests/shortcut.ts
 new file mode 100644
 index 0000000..4b75f7f
 --- /dev/null
-+++ b/src/plugins/_core/oraculoxQuestShortcut.ts
++++ b/src/components/settings/tabs/quests/shortcut.ts
 @@ -0,0 +1,30 @@
 +/** Put the action beside Discord's own entry, including after a sidebar remount. */
 +export function mountQuestShortcut(open: () => void) {
@@ -2738,11 +2738,11 @@ index 0000000..4b75f7f
 +        button.remove();
 +    };
 +}
-diff --git a/src/plugins/_core/oraculoxQuestShortcut.css b/src/plugins/_core/oraculoxQuestShortcut.css
+diff --git a/src/components/settings/tabs/quests/shortcut.css b/src/components/settings/tabs/quests/shortcut.css
 new file mode 100644
 index 0000000..fc51149
 --- /dev/null
-+++ b/src/plugins/_core/oraculoxQuestShortcut.css
++++ b/src/components/settings/tabs/quests/shortcut.css
 @@ -0,0 +1,17 @@
 +.ox-main-quests {
 +    display: flex;
