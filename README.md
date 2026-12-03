@@ -1,8 +1,10 @@
 # OraculoX PC para Windows
 
-Para instalar ou atualizar, baixe o ZIP, extraia os arquivos e abra **OraculoX-Installer.exe**. [Baixar para Windows](https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/6d3765565b0ca32dea3deecf603c28bc81f033c1/distribuicao/windows/OraculoX-Windows.zip)
+Para instalar ou atualizar, baixe o ZIP, extraia os arquivos e abra **OraculoX-Installer.exe**. [Baixar para Windows](https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/ad1de36fbe73f10956666e7e1c78bef3ee8e30e3/distribuicao/windows/OraculoX-Windows.zip)
 
 Deixe marcada a opção **Abrir o Discord automaticamente ao terminar**. Nas próximas vezes, use o atalho habitual do Discord. Em **Configurações → OraculoX → Voz**, ligue o teste do microfone para experimentar os efeitos locais de voz e o grave de DJ.
+
+A aba **Missões e Orbs**, ao lado de **Voz**, mostra o progresso informado pelo Discord. Use **Abrir central de missões** para participar e coletar recompensas. Em **Extensões**, pesquise pelo nome em português ou pelo identificador original.
 
 Se preferir usar o PowerShell, execute o comando abaixo para abrir o instalador.
 
@@ -12,7 +14,7 @@ irm https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-
 
 O script confere o SHA-256 do pacote e do executável antes de abrir a janela **Instalador OraculoX**. Use a janela para escolher a instalação do Discord e confirmar a operação. O instalador também oferece reparo e desinstalação. A compilação atual não tem assinatura Authenticode.
 
-[Script do PowerShell](instalar-global.ps1) · [Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/6d3765565b0ca32dea3deecf603c28bc81f033c1/distribuicao/windows) · [Fontes da versão de PC](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/38fd7bc1a3a9ab91609d7fedf792b8a0e8fac7bc/endcord-pc)
+[Script do PowerShell](instalar-global.ps1) · [Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/ad1de36fbe73f10956666e7e1c78bef3ee8e30e3/distribuicao/windows) · [Fontes da versão de PC](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/fcf5741432597e5caef9582def543ba0f7aba85a/endcord-pc)
 
 ## DiscordUtils Mod (projeto anterior)
 

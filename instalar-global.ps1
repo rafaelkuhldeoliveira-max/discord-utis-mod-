@@ -7,9 +7,9 @@ param()
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
 
-    $pacoteUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/6d3765565b0ca32dea3deecf603c28bc81f033c1/distribuicao/windows/OraculoX-Windows.zip'
-    $shaPacote = 'b305bdf81fed991e4a5760868a33026db1ce62da92c40915134bb590ba3a0f5e'
-    $shaInstalador = '839c95eccb382fde0ccc7468f7bd893ee2d78e60509ad6390727abd52d415f48'
+    $pacoteUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/ad1de36fbe73f10956666e7e1c78bef3ee8e30e3/distribuicao/windows/OraculoX-Windows.zip'
+    $shaPacote = 'b3960ea684cb74719d60b55dc810ad0c15ce78568c7417d8828ac9f165f2208a'
+    $shaInstalador = '4f98c3f3ab8bdc9a11005424e755df85b9083b690d6a3979363ab5ba904cab12'
     $nomeInstalador = 'OraculoX-Installer.exe'
 
     function Ler-Sha256([IO.Stream]$fluxo) {
