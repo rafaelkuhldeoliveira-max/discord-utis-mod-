@@ -80,6 +80,7 @@ try {
     run("pnpm", ["install", "--frozen-lockfile"], cwd);
     run("pnpm", ["buildStandalone"], cwd);
     run("pnpm", ["testUi"], cwd);
+    run("node", ["--test", "test/oraculox-voice.test.mjs"], cwd);
     run("pnpm", ["testTsc"], cwd);
     const output = join(cwd, "dist");
     const renderer = join(output, "renderer.js");

@@ -33,3 +33,18 @@ O comando acima foi executado do início ao fim em Linux. A compilação, os
 82 testes da interface e a checagem de tipos passaram. A validação automatizada
 no Windows está configurada no GitHub Actions; isso não substitui um teste
 com o Discord rodando em um PC real.
+
+## Voz
+
+Em **Configurações → OraculoX → Voz**, clique em **Testar microfone** para
+medir o nível. Escolha **Natural**, **Rádio** ou **Robô** e ajuste graves,
+médios e agudos de −12 a +12 dB. **Ouvir minha voz com efeitos** começa
+desligado. Use fones para evitar microfonia; fechar a aba ou clicar em
+**Parar teste** libera o microfone.
+
+O processamento acontece só no aparelho. Não grava nem substitui o
+microfone nas chamadas do Discord. Esta aba é para teste local.
+
+A versão de PC tem português do Brasil por padrão. Os nomes oficiais
+dos plugins permanecem para identificação, e textos não disponibilizados
+para tradução por plugins externos podem aparecer no idioma original.
