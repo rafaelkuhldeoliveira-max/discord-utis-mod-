@@ -765,10 +765,10 @@ index bd5542b..661b523 100644
  .ec-home-version {
 diff --git a/src/components/settings/tabs/voice/index.tsx b/src/components/settings/tabs/voice/index.tsx
 new file mode 100644
-index 0000000..7a72ff0
+index 0000000..37be758
 --- /dev/null
 +++ b/src/components/settings/tabs/voice/index.tsx
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,178 @@
 +/* OraculoX voice preview. SPDX-License-Identifier: GPL-3.0-or-later */
 +import "./styles.css?screen";
 +
@@ -833,7 +833,11 @@ index 0000000..7a72ff0
 +        setError("");
 +        setPhase("starting");
 +        try {
-+            const active = await startVoicePreview({ ...nextConfig.current, monitor: false }, controller.signal);
++            const active = await startVoicePreview({ ...nextConfig.current, monitor: false }, controller.signal, () => {
++                if (id !== run.current) return;
++                stopFromButton();
++                setError("The microphone was disconnected.");
++            });
 +            if (id !== run.current) {
 +                await active.close().catch(() => {});
 +                return;
@@ -1046,10 +1050,10 @@ index 0000000..dcff39a
 +.ox-voice-output label { display: flex; align-items: center; gap: 8px; }
 diff --git a/src/components/settings/tabs/voice/voiceDsp.ts b/src/components/settings/tabs/voice/voiceDsp.ts
 new file mode 100644
-index 0000000..d6bfd7d
+index 0000000..998b6e6
 --- /dev/null
 +++ b/src/components/settings/tabs/voice/voiceDsp.ts
-@@ -0,0 +1,227 @@
+@@ -0,0 +1,242 @@
 +/*
 + * OraculoX, based on Endcord.
 + * SPDX-License-Identifier: GPL-3.0-or-later
@@ -1203,7 +1207,8 @@ index 0000000..d6bfd7d
 + */
 +export async function startVoicePreview(
 +    settings: VoiceSettings = DEFAULT_VOICE_SETTINGS,
-+    signal?: AbortSignal
++    signal?: AbortSignal,
++    onEnded?: () => void
 +): Promise<VoicePreview> {
 +    if (!navigator.mediaDevices?.getUserMedia || typeof AudioContext === "undefined") {
 +        throw new Error("O microfone ou o processamento de áudio não está disponível nesta janela.");
@@ -1217,9 +1222,12 @@ index 0000000..d6bfd7d
 +    let monitor: GainNode | undefined;
 +    let graph: VoiceGraph | undefined;
 +    let closure: Promise<void> | undefined;
++    let audioTracks: MediaStreamTrack[] = [];
++    let ended = false;
 +    const close = () => {
 +        if (closure) return closure;
 +        signal?.removeEventListener("abort", onAbort);
++        for (const track of audioTracks) track.removeEventListener("ended", onTrackEnded);
 +        source?.disconnect();
 +        micMeter?.disconnect();
 +        monitor?.disconnect();
@@ -1228,6 +1236,12 @@ index 0000000..d6bfd7d
 +        return closure = context.state === "closed" ? Promise.resolve() : context.close();
 +    };
 +    function onAbort() { void close().catch(() => { }); }
++    function onTrackEnded() {
++        if (ended || closure || audioTracks.some(track => track.readyState !== "ended")) return;
++        ended = true;
++        void close().catch(() => { });
++        onEnded?.();
++    }
 +
 +    try {
 +        // Resume in the original click gesture, but surface resume errors only
@@ -1244,6 +1258,11 @@ index 0000000..d6bfd7d
 +        if (resumeError) throw resumeError.error;
 +        signal?.throwIfAborted();
 +
++        audioTracks = stream.getAudioTracks();
++        if (!audioTracks.some(track => track.readyState === "live")) {
++            throw new DOMException("No live microphone audio track.", "NotFoundError");
++        }
++        for (const track of audioTracks) track.addEventListener("ended", onTrackEnded);
 +        source = context.createMediaStreamSource(stream);
 +        micMeter = context.createAnalyser();
 +        micMeter.fftSize = 2048;

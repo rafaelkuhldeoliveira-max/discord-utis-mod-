@@ -78,7 +78,7 @@ try {
     run("git", ["apply", "-"], cwd, false, patchText);
     installPortugueseTables(cwd);
     run("pnpm", ["install", "--frozen-lockfile"], cwd);
-    run("pnpm", ["buildStandalone"], cwd);
+    run("pnpm", ["buildStandalone", "--disable-updater"], cwd);
     run("pnpm", ["testUi"], cwd);
     run("node", ["--test", "test/oraculox-voice.test.mjs"], cwd);
     run("pnpm", ["testTsc"], cwd);

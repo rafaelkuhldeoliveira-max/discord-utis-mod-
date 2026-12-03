@@ -45,7 +45,7 @@
   "Optional title for embed style responses.": "Título opcional para respostas de estilo incorporado.",
   "Optional: Provide your own Last.fm API Key (leaves default if empty).": "Opcional: forneça seu próprio Last.fm. API Chave (deixa padrão se vazio).",
   "Options": "Opções",
-  "Opus voice bitrate in kbps. Discord defaults to 64 kbps. Raise for better call quality (uses more bandwidth).": "Voz de Opus bitrata em KBPS. Discord Aumenta para melhor qualidade de chamada (usa mais largura de banda).",
+  "Opus voice bitrate in kbps. Discord defaults to 64 kbps. Raise for better call quality (uses more bandwidth).": "Taxa de bits do áudio Opus, em kbps. O padrão do Discord é 64 kbps. Aumentar a taxa melhora a qualidade da chamada, mas usa mais banda.",
   "Or paste a URL in the field below — uploaded image takes priority.": "Ou colar um URL No campo abaixo, a imagem carregada tem prioridade.",
   "Or paste an image from your clipboard!": "Ou cole uma imagem da sua prancheta!",
   "OraculoX": "OraculoX",

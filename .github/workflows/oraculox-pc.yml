@@ -40,3 +40,23 @@ jobs:
           name: oraculox-installer-preview
           path: ${{ steps.build.outputs.checkout }}/oraculox-installer-preview/*.png
           if-no-files-found: error
+      - name: Package the verified installer with its sources
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP "oraculox-windows"
+          $native = "${{ steps.build.outputs.checkout }}"
+          New-Item -ItemType Directory -Path $out | Out-Null
+          Copy-Item (Join-Path $native "EndcordInstaller.exe") (Join-Path $out "OraculoX-Installer.exe")
+          New-Item -ItemType Directory -Path (Join-Path $out "codigo-fonte") | Out-Null
+          Copy-Item (Join-Path $env:GITHUB_WORKSPACE "endcord-pc") (Join-Path $out "codigo-fonte") -Recurse -Exclude "build-cache"
+          Copy-Item (Join-Path $native "oraculox-installer-preview") (Join-Path $out "telas-do-instalador") -Recurse
+          $forbidden = Get-ChildItem (Join-Path $out "codigo-fonte") -Recurse -Directory | Where-Object { $_.Name -in @("node_modules", "build-cache", ".git") }
+          if ($forbidden) { throw "Unexpected build or checkout files in source package." }
+          $digest = (Get-FileHash -Algorithm SHA256 (Join-Path $out "OraculoX-Installer.exe")).Hash.ToLowerInvariant()
+          Set-Content -Encoding ascii (Join-Path $out "SHA256SUMS.txt") "$digest  OraculoX-Installer.exe"
+          Set-Content -Encoding utf8 (Join-Path $out "LEIA-ME.txt") "OraculoX para Windows. Commit: $env:GITHUB_SHA. Instalador sem assinatura Authenticode. A fonte das alterações e a revisão original da base estão em codigo-fonte. A aba Voz é local e não muda o áudio das chamadas."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OraculoX-Windows-com-codigo
+          path: ${{ runner.temp }}/oraculox-windows/
+          if-no-files-found: error

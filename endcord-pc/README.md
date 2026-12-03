@@ -48,3 +48,18 @@ microfone nas chamadas do Discord. Esta aba é para teste local.
 A versão de PC tem português do Brasil por padrão. Os nomes oficiais
 dos plugins permanecem para identificação, e textos não disponibilizados
 para tradução por plugins externos podem aparecer no idioma original.
+
+## Pacote do instalador para Windows
+
+O pacote de download do GitHub Actions inclui `OraculoX-Installer.exe`,
+a fonte das alterações em `codigo-fonte/`, as telas do instalador e
+o SHA-256 do executável. É um instalador sem assinatura Authenticode.
+O pacote é uma compilação de teste: confira a procedência e os avisos
+do Windows antes de executá-lo. Os testes automatizados não instalaram
+o mod no seu computador nem validaram uma chamada real no Discord.
+
+O atualizador do Endcord está desativado nesta compilação para que o
+cliente não troque o OraculoX por uma atualização de outro projeto.
+A checagem de integridade do instalador continua ativa. Instalações
+mais novas de uma versão oficial e assinada podem ser preservadas
+pelo mecanismo de proteção contra downgrade do instalador.
