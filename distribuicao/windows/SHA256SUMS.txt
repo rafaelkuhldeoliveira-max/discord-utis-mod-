@@ -1,0 +1,2 @@
+ab4381376c862dcafe1a845c268aba64b16e68bacaeb37398107879fb7d007d0  OraculoX-Windows.zip
+2b49a9f19ae4972713e4595388b974082ccc54b32d65ebe6e25702a8c485eb5a  OraculoX-Installer.exe
