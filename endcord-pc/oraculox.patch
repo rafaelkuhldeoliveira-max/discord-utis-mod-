@@ -862,10 +862,10 @@ index f9d19af..7fdbae1 100644
              <Divider className={Margins.top20} />
 diff --git a/src/components/settings/tabs/voice/index.tsx b/src/components/settings/tabs/voice/index.tsx
 new file mode 100644
-index 0000000..37be758
+index 0000000..a08a7fe
 --- /dev/null
 +++ b/src/components/settings/tabs/voice/index.tsx
-@@ -0,0 +1,178 @@
+@@ -0,0 +1,185 @@
 +/* OraculoX voice preview. SPDX-License-Identifier: GPL-3.0-or-later */
 +import "./styles.css?screen";
 +
@@ -880,6 +880,8 @@ index 0000000..37be758
 +type Phase = "off" | "starting" | "active";
 +const PRESETS: { id: VoicePreset; title: string; description: string; }[] = [
 +    { id: "natural", title: "Natural voice", description: "Only the equalizer" },
++    { id: "feminine", title: "Feminine voice", description: "Raise the voice by four semitones" },
++    { id: "masculine", title: "Masculine voice", description: "Lower the voice by four semitones" },
 +    { id: "radio", title: "Radio effect", description: "Narrow, radio-style tone" },
 +    { id: "robot", title: "Robot effect", description: "Metallic, pulsing tone" },
 +];
@@ -1028,6 +1030,11 @@ index 0000000..37be758
 +                            </label>
 +                        ))}
 +                    </div>
++                    <label className="ox-voice-inline">
++                        <input type="checkbox" checked={config.djBass}
++                            onChange={event => update({ ...nextConfig.current, djBass: event.currentTarget.checked })} />
++                        {t("DJ bass boost")}
++                    </label>
 +                </section>
 +
 +                <section className="ox-voice-card ox-voice-output">
@@ -1147,16 +1154,16 @@ index 0000000..dcff39a
 +.ox-voice-output label { display: flex; align-items: center; gap: 8px; }
 diff --git a/src/components/settings/tabs/voice/voiceDsp.ts b/src/components/settings/tabs/voice/voiceDsp.ts
 new file mode 100644
-index 0000000..998b6e6
+index 0000000..a87278e
 --- /dev/null
 +++ b/src/components/settings/tabs/voice/voiceDsp.ts
-@@ -0,0 +1,242 @@
+@@ -0,0 +1,307 @@
 +/*
 + * OraculoX, based on Endcord.
 + * SPDX-License-Identifier: GPL-3.0-or-later
 + */
 +
-+export type VoicePreset = "natural" | "radio" | "robot";
++export type VoicePreset = "natural" | "radio" | "robot" | "feminine" | "masculine";
 +
 +export interface VoiceEq {
 +    low: number;
@@ -1166,6 +1173,7 @@ index 0000000..998b6e6
 +
 +export interface VoiceSettings {
 +    preset: VoicePreset;
++    djBass: boolean;
 +    eq: VoiceEq;
 +    monitor: boolean;
 +}
@@ -1181,6 +1189,7 @@ index 0000000..998b6e6
 +
 +export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
 +    preset: "natural",
++    djBass: false,
 +    eq: { low: 0, mid: 0, high: 0 },
 +    monitor: false
 +};
@@ -1203,7 +1212,7 @@ index 0000000..998b6e6
 +export interface VoiceGraph {
 +    input: GainNode;
 +    output: GainNode;
-+    setSound(settings: Pick<VoiceSettings, "eq" | "preset">, immediate?: boolean): void;
++    setSound(settings: Pick<VoiceSettings, "eq" | "preset" | "djBass">, immediate?: boolean): void;
 +    disconnect(): void;
 +}
 +
@@ -1213,12 +1222,15 @@ index 0000000..998b6e6
 +    robotWet: number;
 +    robotDry: number;
 +    carrier: number;
++    semitones?: number;
 +};
 +
 +const PRESETS: Record<VoicePreset, PresetParameters> = {
 +    natural: { highPass: 20, lowPass: 18000, robotWet: 0, robotDry: 1, carrier: 45 },
 +    radio: { highPass: 350, lowPass: 2700, robotWet: 0, robotDry: 1, carrier: 45 },
-+    robot: { highPass: 75, lowPass: 8000, robotWet: 0.8, robotDry: 0.2, carrier: 45 }
++    robot: { highPass: 75, lowPass: 8000, robotWet: 0.8, robotDry: 0.2, carrier: 45 },
++    feminine: { highPass: 65, lowPass: 18000, robotWet: 0, robotDry: 0, carrier: 45, semitones: 4 },
++    masculine: { highPass: 35, lowPass: 14000, robotWet: 0, robotDry: 0, carrier: 45, semitones: -4 }
 +};
 +
 +function adjust(param: AudioParam, value: number, now: number, immediate: boolean) {
@@ -1238,6 +1250,60 @@ index 0000000..998b6e6
 +    return biquad;
 +}
 +
++/** Two overlapping delay sweeps change pitch without changing the speaking rate. */
++function pitchShifter(context: BaseAudioContext, input: AudioNode, output: AudioNode) {
++    const frames = Math.round(context.sampleRate * 0.05);
++    const sweep = frames / context.sampleRate;
++    const curves = context.createBuffer(4, frames, context.sampleRate);
++    const clock = context.createBufferSource();
++    const splitter = context.createChannelSplitter(4);
++    const level = context.createGain();
++    const nodes: AudioNode[] = [clock, splitter, level];
++    const depths: GainNode[] = [];
++    level.gain.value = 0;
++    level.connect(output);
++    for (let head = 0; head < 2; head++) {
++        const ramp = curves.getChannelData(head * 2);
++        const envelope = curves.getChannelData(head * 2 + 1);
++        for (let i = 0; i < frames; i++) {
++            const phase = (i / frames + head / 2) % 1;
++            ramp[i] = phase - 0.5;
++            envelope[i] = Math.sin(Math.PI * phase) ** 2;
++        }
++        const delay = context.createDelay(0.1);
++        const depth = context.createGain();
++        const window = context.createGain();
++        delay.delayTime.value = sweep / 2 + 0.002;
++        window.gain.value = 0;
++        depth.gain.value = 0;
++        splitter.connect(depth, head * 2);
++        depth.connect(delay.delayTime);
++        splitter.connect(window.gain, head * 2 + 1);
++        input.connect(delay).connect(window).connect(level);
++        depths.push(depth);
++        nodes.push(delay, depth, window);
++    }
++    clock.buffer = curves;
++    clock.loop = true;
++    clock.connect(splitter);
++    clock.start();
++    let lastPitch: number | undefined;
++    return {
++        set(semitones: number, now: number, immediate: boolean) {
++            if (lastPitch === semitones) return;
++            lastPitch = semitones;
++            const slope = 1 - 2 ** (semitones / 12);
++            adjust(clock.playbackRate, Math.abs(slope), now, immediate);
++            for (const depth of depths) adjust(depth.gain, Math.sign(slope) * sweep, now, immediate);
++            adjust(level.gain, semitones ? 1 : 0, now, immediate);
++        },
++        close() {
++            clock.stop();
++            for (const node of nodes) node.disconnect();
++        }
++    };
++}
++
 +/** Audio-only graph. Callers choose an output explicitly; this never opens a device. */
 +export function createVoiceGraph(context: BaseAudioContext): VoiceGraph {
 +    const input = context.createGain();
@@ -1252,6 +1318,7 @@ index 0000000..998b6e6
 +    const ring = context.createGain();
 +    const carrier = context.createOscillator();
 +    const compressor = context.createDynamicsCompressor();
++    const bass = filter(context, "lowshelf", 145);
 +    compressor.threshold.value = -9;
 +    compressor.knee.value = 10;
 +    compressor.ratio.value = 8;
@@ -1260,8 +1327,10 @@ index 0000000..998b6e6
 +    output.gain.value = 0.65;
 +
 +    input.connect(low).connect(mid).connect(high).connect(hp).connect(lp);
-+    lp.connect(dry).connect(compressor);
-+    lp.connect(ring).connect(wet).connect(compressor);
++    lp.connect(dry).connect(bass);
++    lp.connect(ring).connect(wet).connect(bass);
++    const pitch = pitchShifter(context, lp, bass);
++    bass.connect(compressor);
 +    compressor.connect(output);
 +    carrier.type = "sine";
 +    ring.gain.value = 0;
@@ -1269,10 +1338,12 @@ index 0000000..998b6e6
 +    carrier.start();
 +
 +    let disconnected = false;
-+    function setSound(settings: Pick<VoiceSettings, "eq" | "preset">, immediate = false) {
++    function setSound(settings: Pick<VoiceSettings, "eq" | "preset" | "djBass">, immediate = false) {
 +        if (disconnected) return;
 +        const preset = Object.hasOwn(PRESETS, settings.preset) ? PRESETS[settings.preset] : PRESETS.natural;
 +        const now = context.currentTime;
++        pitch.set(preset.semitones ?? 0, now, immediate);
++        adjust(bass.gain, settings.djBass ? 8 : 0, now, immediate);
 +        adjust(low.gain, safeEqGain(settings.eq.low), now, immediate);
 +        adjust(mid.gain, safeEqGain(settings.eq.mid), now, immediate);
 +        adjust(high.gain, safeEqGain(settings.eq.high), now, immediate);
@@ -1292,7 +1363,8 @@ index 0000000..998b6e6
 +            if (disconnected) return;
 +            disconnected = true;
 +            carrier.stop();
-+            for (const node of [input, output, low, mid, high, hp, lp, dry, wet, ring, carrier, compressor]) node.disconnect();
++            pitch.close();
++            for (const node of [input, output, low, mid, high, hp, lp, dry, wet, ring, carrier, bass, compressor]) node.disconnect();
 +        }
 +    };
 +}
@@ -1672,7 +1744,7 @@ index 68f5ce3..66c477e 100644
  export type LangTable = Record<string, string>;
 diff --git a/test/oraculox-voice.test.mjs b/test/oraculox-voice.test.mjs
 new file mode 100644
-index 0000000..c1ea0aa
+index 0000000..57468d0
 --- /dev/null
 +++ b/test/oraculox-voice.test.mjs
 @@ -0,0 +1,25 @@
@@ -1699,7 +1771,7 @@ index 0000000..c1ea0aa
 +});
 +
 +test("defaults never play microphone audio", () => {
-+    assert.deepEqual(DEFAULT_VOICE_SETTINGS, { preset: "natural", eq: { low: 0, mid: 0, high: 0 }, monitor: false });
++    assert.deepEqual(DEFAULT_VOICE_SETTINGS, { preset: "natural", djBass: false, eq: { low: 0, mid: 0, high: 0 }, monitor: false });
 +});
 diff --git a/test/ui.mjs b/test/ui.mjs
 index e767460..795dc38 100644

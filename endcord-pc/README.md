@@ -37,7 +37,9 @@ com o Discord rodando em um PC real.
 ## Voz
 
 Em **Configurações → OraculoX → Voz**, clique em **Testar microfone** para
-medir o nível. Escolha **Natural**, **Rádio** ou **Robô** e ajuste graves,
+medir o nível. Escolha **Natural**, **Voz feminina** (+4 semitons),
+**Voz masculina** (−4 semitons), **Rádio** ou **Robô**. Ative **Grave de DJ**
+para reforçar os graves em até 8 dB com qualquer voz. Ajuste também graves,
 médios e agudos de −12 a +12 dB. **Ouvir minha voz com efeitos** começa
 desligado. Use fones para evitar microfonia; fechar a aba ou clicar em
 **Parar teste** libera o microfone.
@@ -50,6 +52,11 @@ dos plugins permanecem para identificação, e textos não disponibilizados
 para tradução por plugins externos podem aparecer no idioma original.
 
 ## Pacote do instalador para Windows
+
+Execute **OraculoX-Installer.exe** e deixe marcada a opção **Abrir o Discord
+automaticamente ao terminar**. Depois, use o atalho habitual do Discord.
+Se a conexão cair em **Checking for updates**, deixe a janela aberta para o
+atualizador oficial tentar de novo assim que o serviço estiver acessível.
 
 O pacote de download do GitHub Actions inclui `OraculoX-Installer.exe`,
 a fonte das alterações em `codigo-fonte/`, as telas do instalador e
