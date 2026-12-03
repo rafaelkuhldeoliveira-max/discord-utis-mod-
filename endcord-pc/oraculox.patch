@@ -256,7 +256,7 @@ index 926cbff..6374e99 100644
                  // 1d. Uninstalling one Discord keeps dist while an install on a custom path still loads it
                  string customRoot = Path.Combine(sandbox, "PortableDiscord");
 diff --git a/installer/UI/InstallerWindow.cs b/installer/UI/InstallerWindow.cs
-index 62d2e59..ce2fa8b 100644
+index 62d2e59..9e00494 100644
 --- a/installer/UI/InstallerWindow.cs
 +++ b/installer/UI/InstallerWindow.cs
 @@ -2,7 +2,6 @@ using System;
@@ -312,7 +312,42 @@ index 62d2e59..ce2fa8b 100644
                  FontFamily = Ink.Display,
                  FontSize = 17,
                  FontWeight = FontWeights.SemiBold,
-@@ -1566,7 +1565,7 @@ namespace EndcordInstaller.UI
+@@ -1022,17 +1021,15 @@ namespace EndcordInstaller.UI
+ 
+                 var bottom = new StackPanel();
+                 Grid.SetRow(bottom, 3);
+-                var opts = new DockPanel { Margin = new Thickness(0, 10, 0, 0), LastChildFill = false };
+                 var relaunch = CheckRow(Loc.T("chk.relaunch"), _prefs.Relaunch, v => { _prefs.Relaunch = v; _prefs.Save(); });
+-                DockPanel.SetDock(relaunch, Dock.Left);
+-                opts.Children.Add(relaunch);
++                relaunch.Margin = new Thickness(0, 8, 0, 0);
++                bottom.Children.Add(relaunch);
++                var opts = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+                 var refresh = LinkText(Loc.T("btn.refresh"), () => { RefreshDetectionData(); fill(); UpdateCta(cta); });
+-                DockPanel.SetDock(refresh, Dock.Right);
+-                opts.Children.Add(refresh);
+                 var add = LinkText(Loc.T("btn.addCustomPath"), () => { BrowseCustomDiscordPath(); fill(); UpdateCta(cta); });
+                 add.Margin = new Thickness(0, 0, 18, 0);
+-                DockPanel.SetDock(add, Dock.Right);
+                 opts.Children.Add(add);
++                opts.Children.Add(refresh);
+                 bottom.Children.Add(opts);
+                 bottom.Children.Add(new TextBlock
+                 {
+@@ -1517,10 +1514,10 @@ namespace EndcordInstaller.UI
+ 
+         FrameworkElement CheckRow(string text, bool value, Action<bool> changed)
+         {
+-            var sp = new StackPanel { Orientation = Orientation.Horizontal, Cursor = Cursors.Hand, Background = Brushes.Transparent };
++            var sp = new DockPanel { Cursor = Cursors.Hand, Background = Brushes.Transparent };
+             var check = new PixelCheck(value) { Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+             sp.Children.Add(check);
+-            sp.Children.Add(new TextBlock { Text = text, FontFamily = Ink.Body, FontSize = 12.5, Foreground = Ink.Frozen(Ink.Mist), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 300 });
++            sp.Children.Add(new TextBlock { Text = text, FontFamily = Ink.Body, FontSize = 12.5, Foreground = Ink.Frozen(Ink.Mist), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
+             sp.MouseLeftButtonUp += (s, e) =>
+             {
+                 bool v = !check.IsChecked;
+@@ -1566,7 +1563,7 @@ namespace EndcordInstaller.UI
                  ViewportUnits = BrushMappingMode.Absolute,
                  Viewbox = new Rect(0, 0, 24, 24),
                  ViewboxUnits = BrushMappingMode.Absolute,
@@ -321,7 +356,7 @@ index 62d2e59..ce2fa8b 100644
              };
              brush.Freeze();
              var r = new Rectangle { Fill = brush, IsHitTestVisible = false };
-@@ -1917,40 +1916,20 @@ namespace EndcordInstaller.UI
+@@ -1917,40 +1914,20 @@ namespace EndcordInstaller.UI
  
          internal static BitmapSource LoadLogo()
          {
@@ -374,7 +409,7 @@ index 62d2e59..ce2fa8b 100644
          }
  
          static BitmapSource Pixelate(BitmapSource src, int size)
-@@ -1967,6 +1946,13 @@ namespace EndcordInstaller.UI
+@@ -1967,6 +1944,13 @@ namespace EndcordInstaller.UI
              Directory.CreateDirectory(outDir);
              Motion.Disabled = true;
              var w = new InstallerWindow(true);
@@ -654,7 +689,7 @@ index 8d1ba40..d90044f 100644
      return (
          <section className={`vc-settings-tab ${ENDCORD_THEME}`}>{children}</section>
 diff --git a/src/components/settings/tabs/endcord/index.tsx b/src/components/settings/tabs/endcord/index.tsx
-index 5ffab34..147a59f 100644
+index 5ffab34..512e892 100644
 --- a/src/components/settings/tabs/endcord/index.tsx
 +++ b/src/components/settings/tabs/endcord/index.tsx
 @@ -9,17 +9,15 @@ import "./styles.css?screen";
@@ -776,7 +811,7 @@ index 5ffab34..147a59f 100644
 +                <Row title="Coleira OraculoX" description="Com o bot no servidor, configure os dois IDs com /coleira-configurar e ative com /coleira. A pessoa só acompanha depois de usar /seguir na mesma chamada e pode cancelar com /parar." />
 +            </Group>
 +            <Group title="Missões e Orbs">
-+                <Row title="Progresso real" description="No Discord, abra Descobrir → Missões para ver os requisitos e acompanhar o progresso." />
++                <Row title="Progresso real" description="Abra a aba Missões e Orbs ao lado de Voz para acompanhar as missões e consultar as recompensas." />
 +            </Group>
              <General />
              <Appearance />
@@ -809,7 +844,7 @@ index bd5542b..661b523 100644
  
  .ec-home-version {
 diff --git a/src/components/settings/tabs/plugins/index.tsx b/src/components/settings/tabs/plugins/index.tsx
-index f9d19af..7fdbae1 100644
+index f9d19af..cf2350d 100644
 --- a/src/components/settings/tabs/plugins/index.tsx
 +++ b/src/components/settings/tabs/plugins/index.tsx
 @@ -12,9 +12,8 @@ import { POPULAR_PLUGIN_ORDER } from "@api/PluginProfiles";
@@ -836,6 +871,15 @@ index f9d19af..7fdbae1 100644
  function ExcludedPluginsList({ search }: { search: string; }) {
      const { t } = useI18n();
      const matchingExcludedPlugins = search
+@@ -195,7 +188,7 @@ function scrollerOf(el: Element) {
+ }
+ 
+ function PluginSettings() {
+-    const { t, tPluginDesc } = useI18n();
++    const { t, tPluginDesc, tPluginName } = useI18n();
+     const settings = useSettings();
+     const changeRef = useRef<ChangeList<string>>(null);
+     const changes = changeRef.current ??= new ChangeList<string>();
 @@ -255,9 +248,6 @@ function PluginSettings() {
      const search = searchValue.value.toLowerCase();
      const onSearch = (query: string) => {
@@ -846,7 +890,15 @@ index f9d19af..7fdbae1 100644
      };
      const onStatSelect = (status: SearchStatus) => setSearchValue(prev => ({ ...prev, status: prev.status === status ? SearchStatus.ALL : status }));
      const isFiltering = search.length > 0 || searchValue.tags.length > 0 || searchValue.status !== SearchStatus.ALL;
-@@ -464,13 +454,11 @@ function PluginSettings() {
+@@ -302,6 +292,7 @@ function PluginSettings() {
+ 
+         return (
+             plugin.name.toLowerCase().includes(search) ||
++            tPluginName(plugin.name).toLowerCase().includes(search) ||
+             plugin.name.match(/[A-Z]/g)?.join("").toLowerCase().includes(search) || // acronyms like BF for BetterFolders
+             plugin.description.toLowerCase().includes(search) ||
+             tPluginDesc(plugin.name, plugin.description).toLowerCase().includes(search) ||
+@@ -464,13 +455,11 @@ function PluginSettings() {
                  )
                  : (
                      <div className={cl("empty")}>
@@ -1519,7 +1571,7 @@ index c645327..30746f6 100644
                      {step !== Step.Hello && (
                          <Steps
 diff --git a/src/endcordUi.css b/src/endcordUi.css
-index 09f8f8e..a3a60ef 100644
+index 09f8f8e..c985e5d 100644
 --- a/src/endcordUi.css
 +++ b/src/endcordUi.css
 @@ -1,21 +1,21 @@
@@ -1555,6 +1607,54 @@ index 09f8f8e..a3a60ef 100644
      --ec-font-display: "Barlow", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
  
      /* Rounded corners; pixel style swaps them for the installer's stepped ones */
+@@ -66,10 +66,46 @@
+ }
+ 
+ .ec-theme ::selection {
+-    background: rgb(156 203 255 / 30%);
++    background: var(--ec-cobalt);
+     color: var(--white);
+ }
+ 
++@media (forced-colors: none) {
++    :is(.ec-theme, [role="menu"], [role="listbox"], .vc-plugins-setting-section) {
++        --brand-500: var(--ec-cobalt);
++        --primary-400: var(--ec-line-strong);
++        --control-brand-foreground: var(--ec-ice);
++        --control-primary-background-default: var(--ec-cobalt);
++        --control-primary-background-hover: var(--ec-cobalt-hi);
++        --control-primary-border-default: var(--ec-cobalt);
++        --control-primary-border-hover: var(--ec-ice);
++        --control-primary-text-default: var(--ec-paper);
++        --control-primary-text-hover: var(--ec-paper);
++        --control-secondary-background-default: var(--ec-panel);
++        --control-secondary-background-hover: var(--ec-panel-hi);
++        --control-secondary-border-default: var(--ec-line);
++        --control-secondary-border-hover: var(--ec-line-strong);
++        --control-secondary-text-default: var(--ec-paper);
++        --control-secondary-text-hover: var(--ec-paper);
++        --text-default: var(--ec-paper);
++        --text-muted: var(--ec-mist);
++        --background-surface-high: var(--ec-panel);
++        --background-surface-higher: var(--ec-panel-hi);
++        --background-modifier-hover: var(--ec-panel-hi);
++        --background-modifier-selected: var(--ec-line);
++        --border-focus: var(--ec-ice);
++        accent-color: var(--ec-cobalt-hi);
++    }
++    :is([role="menu"], [role="listbox"]) {
++        background-color: var(--ec-panel);
++        color: var(--ec-paper);
++    }
++    :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]):is(:hover, :focus-visible, [aria-selected="true"]) {
++        background-color: var(--ec-line);
++        color: var(--ec-paper);
++    }
++}
++
+ .ec-theme li::marker {
+     color: var(--ec-ice);
+ }
 diff --git a/src/main/settings.ts b/src/main/settings.ts
 index 922df15..b7bc516 100644
 --- a/src/main/settings.ts
@@ -1587,18 +1687,19 @@ index 922df15..b7bc516 100644
                  }
              }
 diff --git a/src/plugins/_core/settings.tsx b/src/plugins/_core/settings.tsx
-index 281c61d..fe6adc8 100644
+index 281c61d..d951452 100644
 --- a/src/plugins/_core/settings.tsx
 +++ b/src/plugins/_core/settings.tsx
-@@ -9,6 +9,7 @@ import { definePluginSettings } from "@api/Settings";
+@@ -9,6 +9,8 @@ import { definePluginSettings } from "@api/Settings";
  import { BackupTabIcon, DiagnosticsTabIcon, EndcordLogoIcon, PatchHelperTabIcon, PluginsTabIcon, ThemesTabIcon, UpdaterTabIcon } from "@components/EndcordIcons";
  import { PlaceholderIcon } from "@components/Icons";
  import { BackupAndRestoreTab, DiagnosticsTab, EndcordTab, PatchHelperTab, PluginsTab, ThemesTab, UpdaterTab } from "@components/settings/tabs";
 +import VoiceTab from "@components/settings/tabs/voice";
++import QuestsTab from "@components/settings/tabs/quests";
  import { Devs } from "@utils/constants";
  import { isTruthy } from "@utils/guards";
  import { t } from "@utils/i18n";
-@@ -207,11 +208,17 @@ export default definePlugin({
+@@ -207,11 +209,23 @@ export default definePlugin({
          const endcordEntries: SettingsLayoutNode[] = [
              buildEntry({
                  key: "endcord_main",
@@ -1615,10 +1716,16 @@ index 281c61d..fe6adc8 100644
 +                Component: VoiceTab,
 +                Icon: DiagnosticsTabIcon
 +            }),
++            buildEntry({
++                key: "oraculox_quests",
++                title: "Missões e Orbs",
++                Component: QuestsTab,
++                Icon: PluginsTabIcon
++            }),
              buildEntry({
                  key: "endcord_plugins",
                  title: "Plugins",
-@@ -268,7 +275,7 @@ export default definePlugin({
+@@ -268,7 +282,7 @@ export default definePlugin({
          const endcordSection: SettingsLayoutNode = {
              key: "endcord_section",
              type: LayoutTypes.SECTION,
@@ -1666,10 +1773,10 @@ index 6df87ba..79f11b8 100644
      { name: "Neon", design: { accent: "#ff3d9a", background: "#140b1f", radius: 0.75, glass: 14 } },
      { name: "Forest", design: { accent: "#74d49a", background: "#102018", radius: 1, glass: 8 } },
 diff --git a/src/utils/i18n/index.ts b/src/utils/i18n/index.ts
-index 5ca6436..dc3e76e 100644
+index 5ca6436..1bb87e4 100644
 --- a/src/utils/i18n/index.ts
 +++ b/src/utils/i18n/index.ts
-@@ -10,10 +10,12 @@ import { toastTranslator } from "@webpack/common/utils";
+@@ -10,12 +10,15 @@ import { toastTranslator } from "@webpack/common/utils";
  
  import dictEs from "./locales/es";
  import dictFr from "./locales/fr";
@@ -1681,8 +1788,11 @@ index 5ca6436..dc3e76e 100644
 +import descPt from "./pluginDescriptions/pt";
  import descRu from "./pluginDescriptions/ru";
  import descTr from "./pluginDescriptions/tr";
++import titlesPt from "./pluginTitlesPt";
  import type { EndcordLang, LangCode, LangTable, LangTables } from "./types";
-@@ -28,6 +30,7 @@ export interface LanguageOption {
+ 
+ export type { EndcordLang };
+@@ -28,6 +31,7 @@ export interface LanguageOption {
  }
  
  export const SUPPORTED_LANGUAGES: LanguageOption[] = [
@@ -1690,7 +1800,7 @@ index 5ca6436..dc3e76e 100644
      { code: "en", nativeName: "English", englishName: "English", discordLocale: "en-US" },
      { code: "tr", nativeName: "Türkçe", englishName: "Turkish", discordLocale: "tr" },
      { code: "ru", nativeName: "Русский", englishName: "Russian", discordLocale: "ru" },
-@@ -36,8 +39,9 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
+@@ -36,8 +40,9 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
  ];
  
  export function normalizeLang(code?: string | null): EndcordLang {
@@ -1701,7 +1811,7 @@ index 5ca6436..dc3e76e 100644
      if (lower.startsWith("tr")) return "tr";
      if (lower.startsWith("ru")) return "ru";
      if (lower.startsWith("es")) return "es";
-@@ -50,12 +54,7 @@ export function getCurrentLang(): EndcordLang {
+@@ -50,12 +55,7 @@ export function getCurrentLang(): EndcordLang {
          const stored = PlainSettings?.language || Settings?.language;
          if (stored) return normalizeLang(stored);
      } catch { }
@@ -1715,7 +1825,7 @@ index 5ca6436..dc3e76e 100644
  }
  
  export function setEndcordLanguage(lang: EndcordLang) {
-@@ -67,11 +66,11 @@ export function setEndcordLanguage(lang: EndcordLang) {
+@@ -67,11 +67,11 @@ export function setEndcordLanguage(lang: EndcordLang) {
  // Each table is built the first time its language is needed: English needs none, and nobody needs all four
  const dictCache: Partial<Record<LangCode, LangTable>> = {};
  const getDict = (lang: LangCode) => dictCache[lang] ??= dictionaries[lang]();
@@ -1729,6 +1839,14 @@ index 5ca6436..dc3e76e 100644
  
  export function t(key: string, vars?: Record<string, string | number>): string {
      const lang = getCurrentLang();
+@@ -105,6 +105,7 @@ export function useI18n() {
+         lang,
+         t,
+         tPluginDesc,
++        tPluginName: (id: string) => lang === "pt" && Object.hasOwn(titlesPt, id) ? titlesPt[id] : id,
+         setLanguage: setEndcordLanguage
+     };
+ }
 diff --git a/src/utils/i18n/types.ts b/src/utils/i18n/types.ts
 index 68f5ce3..66c477e 100644
 --- a/src/utils/i18n/types.ts
@@ -1832,3 +1950,692 @@ index e767460..795dc38 100644
  // ---- Which release gets announced --------------------------------------------------------------------------
  check("versions compare as numbers", m.compareVersions("4.0.33", "4.0.9") > 0 && m.compareVersions("4.1.0", "4.0.33") > 0);
  check("equal versions compare equal", m.compareVersions("4.1.0", "4.1") === 0);
+diff --git a/src/components/settings/tabs/quests/index.tsx b/src/components/settings/tabs/quests/index.tsx
+new file mode 100644
+index 0000000..1f475a3
+--- /dev/null
++++ b/src/components/settings/tabs/quests/index.tsx
+@@ -0,0 +1,56 @@
++/* OraculoX. SPDX-License-Identifier: GPL-3.0-or-later */
++import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
++import { FluxDispatcher, NavigationRouter, QuestStore, useStateFromStores } from "@webpack/common";
++import type { Quest } from "@endcord/discord-types";
++import "./styles.css?screen";
++
++const taskNames: Record<string, string> = {
++    WATCH_VIDEO: "Assistir ao vídeo", WATCH_VIDEO_ON_MOBILE: "Assistir no celular",
++    PLAY_ON_DESKTOP: "Jogar no PC", PLAY_ON_DESKTOP_V2: "Jogar no PC",
++    STREAM_ON_DESKTOP: "Transmitir no PC", PLAY_ACTIVITY: "Participar da atividade",
++    PLAY_ON_XBOX: "Jogar no Xbox", PLAY_ON_PLAYSTATION: "Jogar no PlayStation",
++    ACHIEVEMENT_IN_GAME: "Conquista no jogo", ACHIEVEMENT_IN_ACTIVITY: "Conquista na atividade"
++};
++
++function QuestCard({ quest }: { quest: Quest; }) {
++    const { config, userStatus } = quest;
++    const state = userStatus?.claimedAt ? "Recompensa coletada" : userStatus?.completedAt ? "Missão concluída"
++        : Date.parse(config.expiresAt) <= Date.now() ? "Encerrada" : userStatus?.enrolledAt ? "Em andamento" : "Disponível";
++    const rewards = (config.rewardsConfig?.rewards ?? []).map(reward =>
++        "orbQuantity" in reward && Number.isFinite(reward.orbQuantity)
++            ? reward.orbQuantity.toLocaleString("pt-BR") + " Orbs" : reward.messages?.name).filter(Boolean);
++    return <article>
++        <h2>{config.messages?.questName || config.application?.name || "Missão"}</h2>
++        <p>{state}{rewards.length > 0 && " · " + rewards.join(", ")}</p>
++        {Object.entries(config.taskConfigV2?.tasks ?? {}).map(([key, task]) => {
++            if (!task || !(task.target > 0)) return null;
++            const value = userStatus?.progress?.[key]?.value;
++            const percent = Number.isFinite(value) ? Math.min(100, Math.max(0, Math.floor(value! / task.target * 100))) : null;
++            return <div key={key}>
++                <span>{taskNames[key] ?? "Objetivo da missão"}</span>
++                {percent !== null ? <> <progress aria-label={taskNames[key] ?? "Objetivo"} max={100} value={percent} /> {percent}%</>
++                    : !userStatus?.completedAt && userStatus?.enrolledAt && " · Aguardando progresso do Discord"}
++            </div>;
++        })}
++    </article>;
++}
++
++function QuestList() {
++    const quests = useStateFromStores([QuestStore], () => Array.from(QuestStore.quests.values())
++        .filter(q => q.config && !q.preview && !QuestStore.excludedQuests?.has(q.id)));
++    return quests.length ? <>{quests.map(quest => <QuestCard key={quest.id} quest={quest} />)}</>
++        : <p>O Discord ainda não carregou missões para exibir aqui. Abra a central de missões para consultar as disponíveis.</p>;
++}
++
++function QuestPanel() {
++    return <SettingsTab><div className="ox-quests">
++        <h1>Missões e Orbs</h1>
++        <p>Acompanhe o progresso informado pelo Discord. Você pode aceitar missões e coletar recompensas na central oficial.</p>
++        <button type="button" onClick={() => {
++            FluxDispatcher.dispatch({ type: "USER_SETTINGS_MODAL_CLOSE" });
++            NavigationRouter.transitionTo("/quest-home");
++        }}>Abrir central de missões</button>
++        {QuestStore?.quests ? <QuestList /> : <p>A lista de missões ainda está indisponível.</p>}
++    </div></SettingsTab>;
++}
++export default wrapTab(QuestPanel, "Missões e Orbs");
+diff --git a/src/components/settings/tabs/quests/styles.css b/src/components/settings/tabs/quests/styles.css
+new file mode 100644
+index 0000000..78df0c4
+--- /dev/null
++++ b/src/components/settings/tabs/quests/styles.css
+@@ -0,0 +1,9 @@
++.ox-quests { display: grid; gap: 12px; max-width: 860px; color: var(--ec-paper); }
++.ox-quests h1 { margin: 0; color: var(--ec-ice); font-size: 26px; }
++.ox-quests h2 { margin: 0; font-size: 18px; }
++.ox-quests p { color: var(--ec-mist); margin: 0; line-height: 1.5; }
++.ox-quests article { display: grid; gap: 8px; padding: 16px; background: var(--ec-panel); border: 1px solid var(--ec-line); border-radius: var(--ec-radius); }
++.ox-quests button { justify-self: start; color: var(--ec-paper); background: var(--ec-cobalt); border-radius: var(--ec-radius); padding: 9px 14px; font: inherit; cursor: pointer; }
++.ox-quests button:hover { background: var(--ec-cobalt-hi); }
++.ox-quests button:focus-visible { outline: 2px solid var(--ec-ice); outline-offset: 2px; }
++.ox-quests progress { accent-color: var(--ec-cobalt-hi); vertical-align: middle; }
+diff --git a/scripts/build/common.mjs b/scripts/build/common.mjs
+index cfe7e6f..f431617 100644
+--- a/scripts/build/common.mjs
++++ b/scripts/build/common.mjs
+@@ -248,6 +248,7 @@ export const globPlugins = (kind, chunks) => ({
+                 const files = (await readdir(fullDir, { withFileTypes: true })).sort((a, b) => compareNames(a.name, b.name));
+                 for (const file of files) {
+                     const fileName = file.name;
++                    if (dir === "plugins" && fileName === "questify") continue;
+                     if (fileName.startsWith("_") || fileName.startsWith(".")) continue;
+                     if (fileName === "index.ts") continue;
+ 
+diff --git a/src/plugins/channelTabs/components/ChannelTab.tsx b/src/plugins/channelTabs/components/ChannelTab.tsx
+index 2a6859e..194b430 100644
+--- a/src/plugins/channelTabs/components/ChannelTab.tsx
++++ b/src/plugins/channelTabs/components/ChannelTab.tsx
+@@ -8,7 +8,6 @@ import { BaseText } from "@components/BaseText";
+ import { Channel, Guild, User } from "@endcord/discord-types";
+ import { ChannelTabsProps, closeTab, ensureUnreadFallbackCountsLoaded, getNotificationDotState, getUnreadFallbackCounts, isTabSelected, moveDraggedTabs, moveToTab, openedTabs, settings, updateUnreadFallbackCounts } from "@plugins/channelTabs/util";
+ import { ActivityIcon, CircleQuestionIcon, DiscoveryIcon, EnvelopeIcon, FriendsIcon, ICYMIIcon, NitroIcon, QuestIcon, ShopIcon } from "@plugins/channelTabs/util/icons";
+-import { getActiveAutoCompletes } from "@plugins/questify/utils/completion";
+ import { classNameFactory } from "@utils/css";
+ import { getGuildAcronym, getIntlMessage } from "@utils/discord";
+ import { classes } from "@utils/misc";
+@@ -464,7 +463,6 @@ export default function ChannelTab(props: ChannelTabsProps & { index: number; })
+     }), []);
+     drag(drop(ref));
+ 
+-    const hasActiveQuests = getActiveAutoCompletes().length > 0;
+     return <div
+         className={cl("tab", {
+             "tab-compact": compact,
+@@ -474,7 +472,6 @@ export default function ChannelTab(props: ChannelTabsProps & { index: number; })
+             "tab-dragging": isDragging,
+             "tab-drop-target": isDropTarget,
+             "tab-nitro": channelId === "__nitro__",
+-            "tab-quests-active": channelId === "__quests__" && hasActiveQuests,
+             wider: settings.store.widerTabsAndBookmarks
+         })}
+         key={index}
+diff --git a/src/utils/i18n/pluginTitlesPt.ts b/src/utils/i18n/pluginTitlesPt.ts
+new file mode 100644
+index 0000000..b364f22
+--- /dev/null
++++ b/src/utils/i18n/pluginTitlesPt.ts
+@@ -0,0 +1,513 @@
++/* OraculoX. SPDX-License-Identifier: GPL-3.0-or-later */
++const titles: Record<string, string> = {
++    "1FA": "1FA",
++    "AccountPanelServerProfile": "Perfil do servidor no painel da conta",
++    "AddAttachments": "Adicionar anexos",
++    "AdvancedPermissions": "Permissões avançadas",
++    "AllConnectionsEnabled": "Todas as conexões",
++    "AltKrispSwitch": "Alternância do Krisp",
++    "AlwaysAnimate": "Animações sempre ativas",
++    "AlwaysExpandProfiles": "Expandir perfis",
++    "AlwaysExpandRoles": "Expandir cargos",
++    "AlwaysTrust": "Confiar em domínios",
++    "Animalese": "Voz Animalese",
++    "AnonymiseFileNames": "Anonimizar nomes de arquivos",
++    "AntiDeleteMessage": "Proteção contra exclusão de mensagens",
++    "AntiMoveDeco": "Proteção contra movimentação",
++    "AntiNickname": "Proteção do apelido",
++    "AntiSnitch": "Privacidade de atividade",
++    "AntiSoap (hideSoap)": "Ocultar Soap",
++    "AppleMusicRichPresence": "Presença do Apple Music",
++    "AtSomeone": "Mencionar alguém",
++    "AutoDNDWhilePlaying": "Não perturbe durante jogos",
++    "AutoDisconnectAndAutoMute": "Desconexão e silêncio automáticos",
++    "AutoJumpToMessage": "Ir à mensagem automaticamente",
++    "AutoReact": "Reações automáticas",
++    "AutoVaporwave": "Efeito vaporwave automático",
++    "AvatarGrabber": "Salvar avatares",
++    "BadgeAPI": "API de insígnias",
++    "BannersEverywhere": "Banners em mais lugares",
++    "BetterActivities": "Atividades aprimoradas",
++    "BetterAudioPlayer": "Reprodutor de áudio",
++    "BetterBanReasons": "Motivos de banimento",
++    "BetterBlockedUsers": "Gerenciar usuários bloqueados",
++    "BetterCommands": "Comandos aprimorados",
++    "BetterFolders": "Pastas aprimoradas",
++    "BetterForwards": "Encaminhamento aprimorado",
++    "BetterGifAltText": "Texto alternativo de GIFs",
++    "BetterGifLoad": "Carregamento de GIFs",
++    "BetterGifPicker": "Seletor de GIFs",
++    "BetterImageEditor": "Editor de imagens",
++    "BetterInvites": "Convites aprimorados",
++    "BetterPlusReacts": "Reações com o sinal de mais",
++    "BetterRoleContext": "Menu de cargos",
++    "BetterRoleDot": "Indicadores de cor dos cargos",
++    "BetterScreenShare": "Compartilhamento de tela aprimorado",
++    "BetterSessions": "Sessões da conta",
++    "BetterSettings": "Configurações aprimoradas",
++    "BetterUploadButton": "Botão de envio de arquivos",
++    "BiggerStreamPreview": "Prévia ampliada das transmissões",
++    "BlockKeywords": "Bloquear palavras-chave",
++    "BlockKrisp": "Bloquear Krisp",
++    "BlurNSFW": "Desfocar conteúdo sensível",
++    "BoldText": "Texto em negrito",
++    "Bookmarks": "Favoritos",
++    "BypassPinPrompt": "Confirmação de mensagem fixada",
++    "BypassStatus": "Status de atividade",
++    "Calculator": "Calculadora",
++    "CallTimer": "Cronômetro de chamada",
++    "CancelFriendRequest": "Cancelar pedido de amizade",
++    "ChannelBadges": "Insígnias de canais",
++    "ChannelNotes": "Notas de canais",
++    "ChannelTabs": "Abas de canais",
++    "ChannelWallpaper": "Papel de parede do canal",
++    "CharacterCounter": "Contador de caracteres",
++    "ChatGPT": "ChatGPT",
++    "ChatGPTWriting": "Escrita com ChatGPT",
++    "ChatInputButtonAPI": "API de botões do chat",
++    "ClanSwitcher": "Alternar clã",
++    "ClapText": "Palmas entre palavras",
++    "CleanChannelName": "Limpar nomes de canais",
++    "CleanerChannelGroups": "Organizar grupos de canais",
++    "CleanerDiscord": "Personalizar a interface do Discord",
++    "ClearMyMessages": "Limpar minhas mensagens",
++    "ClearURLs": "Limpar parâmetros de links",
++    "ClickSparkles": "Brilhos ao clicar",
++    "ClientSideBlock": "Bloqueio local",
++    "ClientTheme": "Tema do cliente",
++    "ClipUpload": "Enviar clipes",
++    "ClipsEnhancements": "Ferramentas para clipes",
++    "CollapsibleUI": "Interface recolhível",
++    "ColorSighted": "Cores acessíveis",
++    "ColorText": "Texto colorido",
++    "CommandPalette": "Paleta de comandos",
++    "CommandsAPI": "API de comandos",
++    "CompactCompose": "Editor de mensagens compacto",
++    "ConcatenatedComponentExtractor": "Extrator de componentes concatenados",
++    "ConcatenatedModules": "Módulos concatenados",
++    "ConsoleJanitor": "Limpeza do console",
++    "ConsoleShortcuts": "Atalhos do console",
++    "ContentWarning": "Avisos de conteúdo",
++    "ContextMenuAPI": "API de menus de contexto",
++    "CopyEmojiMarkdown": "Copiar Markdown do emoji",
++    "CopyFileContents": "Copiar conteúdo do arquivo",
++    "CopyMediaLink": "Copiar link da mídia",
++    "CopyProfileColors": "Copiar cores do perfil",
++    "CopyStatusUrls": "Copiar links do status",
++    "CopyStickerLinks": "Copiar links de figurinhas",
++    "CopyUserMention": "Copiar menção ao usuário",
++    "CopyUserURLs": "Copiar links do usuário",
++    "CrashHandler": "Recuperação de falhas",
++    "CtrlEnterSave": "Salvar com Ctrl+Enter",
++    "CursorBuddy": "Companheiro do cursor",
++    "CustomAppIcons": "Ícones personalizados do aplicativo",
++    "CustomCommands": "Comandos personalizados",
++    "CustomCursor": "Cursor personalizado",
++    "CustomFolderIcons": "Ícones personalizados de pastas",
++    "CustomIdle": "Ausência personalizada",
++    "CustomProfile": "Perfil personalizado",
++    "CustomRPC": "Presença RPC personalizada",
++    "CustomReactionButtons": "Botões de reação personalizados",
++    "CustomSounds": "Sons personalizados",
++    "CustomStatusTimeouts": "Duração do status personalizado",
++    "CustomStreamPreview": "Prévia personalizada da transmissão",
++    "CustomTimestamps": "Horários personalizados",
++    "CustomUserColors": "Cores personalizadas de usuários",
++    "Dearrow": "DeArrow",
++    "Declutter": "Simplificar a interface",
++    "DecodeBase64": "Decodificar Base64",
++    "Decor": "Decorações de avatar",
++    "DefaultStatusForever": "Status padrão permanente",
++    "DeferredDevices": "Seleção posterior de dispositivos",
++    "DesktopWindow": "Janela do aplicativo",
++    "DevCompanion": "Assistente de desenvolvimento",
++    "DirectFileDownload": "Download direto de arquivos",
++    "DisableCallIdle": "Evitar inatividade em chamadas",
++    "DisableCameras": "Desativar câmeras",
++    "DisableDeepLinks": "Desativar links de aplicativo",
++    "DiscordDevBanner": "Banner de desenvolvimento do Discord",
++    "DmReadReceipt": "Confirmação de leitura em mensagens diretas",
++    "DontRoundMyTimestamps": "Horários exatos",
++    "DoubleEmoji": "Emoji duplo",
++    "DownloadAllAttachments": "Baixar todos os anexos",
++    "DraftList": "Lista de rascunhos",
++    "DragFavoriteEmotes": "Arrastar emojis favoritos",
++    "Dragify": "Arrastar elementos",
++    "DynamicImageModalAPI": "API de visualização de imagens",
++    "EmbeddedURLs": "Links incorporados",
++    "EncryptedMessage": "Mensagens criptografadas",
++    "EndcordToolbox": "Caixa de ferramentas do OraculoX",
++    "EventLogs": "Registro de eventos",
++    "ExitSounds": "Sons de saída",
++    "Experiments": "Experimentos",
++    "ExportDM": "Exportar conversas diretas",
++    "ExportMessages": "Exportar mensagens",
++    "ExpressionCloner": "Copiar expressões",
++    "F8Break": "Pausar com F8",
++    "FakeConnections": "Conexões simuladas",
++    "FakeDM": "Conversa direta simulada",
++    "FakeDeafen": "Ensurdecimento simulado",
++    "FakeFriends": "Amigos simulados",
++    "FakeLag": "Atraso simulado",
++    "FakeMessage": "Mensagem simulada",
++    "FakeMute": "Silenciamento simulado",
++    "FakeNitro": "Nitro simulado",
++    "FakeNitroAge": "Tempo de Nitro simulado",
++    "FakeProfileThemes": "Temas de perfil simulados",
++    "FakeRequestCount": "Contagem simulada de pedidos",
++    "FakeServer": "Servidor simulado",
++    "FakeTag": "Etiqueta simulada",
++    "FastDeleteChannels": "Exclusão rápida de canais",
++    "FastGifPicker": "Seleção rápida de GIFs",
++    "FavoriteAnything": "Favoritar itens",
++    "FavoriteEmojiFirst": "Emojis favoritos primeiro",
++    "FileSplitter": "Dividir arquivos",
++    "FileUpload": "Enviar arquivos",
++    "FileViewer": "Visualizador de arquivos",
++    "FindReply": "Localizar resposta",
++    "FixCodeblockGap": "Espaçamento de blocos de código",
++    "FixFileExtensions": "Corrigir extensões de arquivo",
++    "FixImagesQuality": "Qualidade das imagens",
++    "FixScreenshare": "Correções no compartilhamento de tela",
++    "FixSpotifyEmbeds": "Prévia de links do Spotify",
++    "FixYoutubeEmbeds": "Prévia de links do YouTube",
++    "FocusMode": "Modo de foco",
++    "FollowUser": "Acompanhar usuário",
++    "FontLoader": "Carregar fontes",
++    "ForceOwnerCrown": "Coroa do proprietário",
++    "FrequentQuickSwitcher": "Alternador de canais frequentes",
++    "FriendCodes": "Códigos de amizade",
++    "FriendTags": "Etiquetas de amigos",
++    "FriendshipRanks": "Níveis de amizade",
++    "FullSearchContext": "Contexto completo da busca",
++    "FullUserInChatbox": "Usuário completo no campo de mensagem",
++    "FullVCPFP": "Avatares completos na chamada",
++    "GameActivityToggle": "Alternar atividade de jogo",
++    "GameMode": "Modo de jogo",
++    "Ghosted": "Menções apagadas",
++    "GifCollections": "Coleções de GIFs",
++    "GifMaker": "Criador de GIFs",
++    "GifPaste": "Colar GIFs",
++    "GifProviderSwitcher": "Alternar provedor de GIFs",
++    "GitHubRepos": "Repositórios do GitHub",
++    "GlobalBadges": "Insígnias globais",
++    "GoogleThat": "Pesquisar no Google",
++    "GpuBinder": "Vínculo da GPU",
++    "GreetStickerPicker": "Figurinhas de saudação",
++    "GuildPickerDumper": "Exportar seleção de servidores",
++    "HeaderBarAPI": "API da barra superior",
++    "HideChatButtons": "Ocultar botões do chat",
++    "HideEndcord": "Ocultar o OraculoX",
++    "HideMedia": "Ocultar mídia",
++    "HideMessages": "Ocultar mensagens",
++    "HideServers": "Ocultar servidores",
++    "HideSuggestedChannels": "Ocultar canais sugeridos",
++    "HomeTyping": "Digitação na página inicial",
++    "HopOn": "Convite para jogar",
++    "Husk": "Husk",
++    "HypeSquadSwitcher": "Alternar HypeSquad",
++    "ID Translater": "Interpretar IDs",
++    "IRememberYou": "Lembrar usuários",
++    "IconViewer": "Visualizador de ícones",
++    "IdleAutoRestart": "Reiniciar durante a inatividade",
++    "IgnoreActivities": "Ignorar atividades",
++    "IgnoreCalls": "Ignorar chamadas",
++    "ImageFilename": "Nome do arquivo da imagem",
++    "ImageLink": "Link da imagem",
++    "ImageZoom": "Zoom de imagens",
++    "ImplicitRelationships": "Relacionamentos implícitos",
++    "InRole": "Membros de um cargo",
++    "InstantScreenshare": "Compartilhamento instantâneo",
++    "InvisibleChat": "Chat invisível",
++    "InviteDefaults": "Opções padrão de convite",
++    "IrcColors": "Cores de IRC",
++    "JumpTo": "Ir para a conversa",
++    "Jumpscare": "Susto na tela",
++    "KeepCurrentChannel": "Manter o canal atual",
++    "KeyboardNavigation": "Navegação pelo teclado",
++    "KeyboardSounds": "Sons de teclado",
++    "KeywordNotify": "Avisos de palavras-chave",
++    "LastActive": "Última atividade",
++    "LastOnline": "Última vez online",
++    "LeetText": "Texto leet",
++    "LimitlessScreenshare": "Opções de compartilhamento de tela",
++    "LiveWallpaper": "Papel de parede animado",
++    "LoadingQuotes": "Frases no carregamento",
++    "LocalTimes": "Horário local",
++    "LoginWithQR": "Entrar com código QR",
++    "MarkdownTables": "Tabelas em Markdown",
++    "MediaPlaybackSpeed": "Velocidade de reprodução",
++    "MemberCount": "Contagem de membros",
++    "MemberListDecoratorsAPI": "API de indicadores de membros",
++    "MentionAvatars": "Avatares nas menções",
++    "MentionColors": "Cores nas menções",
++    "MessageAccessoriesAPI": "API de acessórios de mensagens",
++    "MessageBurst": "Rajada de mensagens",
++    "MessageClickActions": "Ações ao clicar em mensagens",
++    "MessageColors": "Cores das mensagens",
++    "MessageDecorationsAPI": "API de decorações de mensagens",
++    "MessageEventsAPI": "API de eventos de mensagens",
++    "MessageFetchTimer": "Tempo de busca de mensagens",
++    "MessageLatency": "Latência de mensagens",
++    "MessageLinkEmbeds": "Prévias de links de mensagens",
++    "MessageLinkTooltip": "Dicas em links de mensagens",
++    "MessageLogger": "Registro de mensagens",
++    "MessageLoggerEnhanced": "Registro avançado de mensagens",
++    "MessageNotifier": "Notificações de mensagens",
++    "MessagePeek": "Espiar mensagem",
++    "MessagePopoverAPI": "API de menus de mensagens",
++    "MessageReminders": "Lembretes de mensagens",
++    "MessageTags": "Etiquetas de mensagens",
++    "MessageTranslate": "Traduzir mensagens",
++    "MessageUpdaterAPI": "API de atualização de mensagens",
++    "MessageVault": "Cofre de mensagens",
++    "MicLoopbackTester": "Teste de retorno do microfone",
++    "MiddleClickTweaks": "Ações do botão do meio",
++    "MoreCommands": "Mais comandos",
++    "MoreJumboEmoji": "Mais emojis grandes",
++    "MoreQuickReactions": "Mais reações rápidas",
++    "MoreStickers": "Mais figurinhas",
++    "MoreUserTags": "Mais etiquetas de usuários",
++    "MotionBlur": "Desfoque de movimento",
++    "Moyai": "Moyai",
++    "MusicControls": "Controles de música",
++    "MusicRichPresence": "Presença musical",
++    "MutualGroupDMs": "Grupos de conversa em comum",
++    "MutualServerMembers": "Membros de servidores em comum",
++    "NeonGlow": "Brilho neon",
++    "NeverPausePreviews": "Manter prévias em reprodução",
++    "NewGuildSettings": "Novas configurações de servidor",
++    "NewPluginsManager": "Gerenciar novas extensões",
++    "NicknameIconsAPI": "API de ícones de apelidos",
++    "NoBlockedMessages": "Ocultar mensagens bloqueadas",
++    "NoDMWhileStreaming": "Ocultar mensagens diretas em transmissão",
++    "NoDevtoolsWarning": "Ocultar aviso de desenvolvedor",
++    "NoDraftLengthLimit": "Rascunhos longos",
++    "NoF1": "Desativar F1",
++    "NoMaskedUrlPaste": "Colar links sem máscara",
++    "NoMiddleClickPaste": "Desativar colagem com o botão do meio",
++    "NoMosaic": "Desativar mosaico",
++    "NoNitroUpsell": "Ocultar ofertas do Nitro",
++    "NoOnboardingDelay": "Remover espera de integração",
++    "NoPendingCount": "Ocultar contador de pendências",
++    "NoProfileThemes": "Desativar temas de perfil",
++    "NoPushToTalk": "Desativar apertar para falar",
++    "NoRPC": "Desativar RPC",
++    "NoReplyMention": "Responder sem mencionar",
++    "NoRoleHeaders": "Ocultar cabeçalhos de cargos",
++    "NoServerEmojis": "Ocultar emojis de servidor",
++    "NoSystemBadge": "Ocultar insígnia do sistema",
++    "NoSystemHelper": "Desativar auxiliar do sistema",
++    "NoTrack": "Privacidade de telemetria",
++    "NoTypingAnimation": "Desativar animação de digitação",
++    "NoUnblockToJump": "Ir à mensagem de usuário bloqueado",
++    "NormalizeMessageLinks": "Padronizar links de mensagens",
++    "NoticesAPI": "API de avisos",
++    "NotificationTitle": "Título das notificações",
++    "NotificationVolume": "Volume das notificações",
++    "OnePingPerDM": "Um aviso por conversa direta",
++    "OpenInApp": "Abrir no aplicativo",
++    "OverrideForumDefaults": "Preferências de fóruns",
++    "PandaVisits": "Visitas do panda",
++    "PartyMode": "Modo festa",
++    "PauseInvitesForever": "Pausar convites por tempo indeterminado",
++    "PdfViewer": "Visualizador de PDF",
++    "PermissionFreeWill": "Controles de permissões",
++    "PermissionsViewer": "Visualizador de permissões",
++    "PictureInPicture": "Vídeo em janela flutuante",
++    "PinDMs": "Fixar conversas diretas",
++    "PinIcon": "Ícone de mensagem fixada",
++    "PingNotifications": "Avisos de menção",
++    "PlainFolderIcon": "Ícones simples de pastas",
++    "PlatformIndicators": "Indicadores de plataforma",
++    "PlatformSpoofer": "Plataforma simulada",
++    "PolishWording": "Revisão de textos",
++    "PreviewMessage": "Prévia de mensagens",
++    "PrivacyCurtain": "Cortina de privacidade",
++    "ProfileCollectionsAPI": "API de coleções de perfis",
++    "ProfileSectionsAPI": "API de seções de perfil",
++    "ProfileSets": "Conjuntos de perfis",
++    "PullUserIntoVoice": "Mover usuário para a chamada",
++    "Questify": "Questify",
++    "QuickDelete": "Exclusão rápida",
++    "QuickMention": "Menção rápida",
++    "QuickReply": "Resposta rápida",
++    "QuickThemeSwitcher": "Troca rápida de tema",
++    "QuoteMessage": "Citar mensagem",
++    "Quoter": "Citações",
++    "RPCEditor": "Editor de RPC",
++    "RandomVoice": "Voz aleatória",
++    "ReactErrorDecoder": "Decodificar erros do React",
++    "ReactionTimestamps": "Horário das reações",
++    "ReadAllNotificationsButton": "Marcar todas as notificações como lidas",
++    "ReadableSpoilers": "Spoilers legíveis",
++    "RealtimeTimestamps": "Horários em tempo real",
++    "RecentChannelSwitcher": "Alternar canais recentes",
++    "RecordUrMic": "Gravar microfone",
++    "RelationshipNotifier": "Avisos de relacionamento",
++    "RemindMe": "Lembrar depois",
++    "RemixRevived": "Ferramentas de remix",
++    "ReorderAttachments": "Reordenar anexos",
++    "RepeatMessages": "Repetir mensagens",
++    "ReplaceGoogleSearch": "Trocar buscador padrão",
++    "ReplyChain": "Cadeia de respostas",
++    "ReplyPingControl": "Menções em respostas",
++    "ReplyTimestamp": "Horário da resposta",
++    "RevealAllSpoilers": "Revelar todos os spoilers",
++    "ReverseImageSearch": "Busca reversa de imagens",
++    "ReverseText": "Inverter texto",
++    "ReviewDB": "ReviewDB",
++    "RichMagnetLinks": "Links magnet detalhados",
++    "RichPresence": "Presença detalhada",
++    "RoleColorEverywhere": "Cores de cargo em toda a interface",
++    "SaveFavoriteGIFs": "Salvar GIFs favoritos",
++    "ScheduledMessages": "Agendar mensagens",
++    "SearchFix": "Correções de busca",
++    "SecretGuard": "Proteção de segredos",
++    "SecretRingToneEnabler": "Toque secreto de chamada",
++    "SedEnhanced": "Substituições com sed",
++    "SekaiStickers": "Figurinhas Sekai",
++    "SelfDestruct": "Autodestruição",
++    "SendTimestamps": "Enviar marcações de horário",
++    "ServerBackup": "Backup de servidor",
++    "ServerInfo": "Informações do servidor",
++    "ServerListAPI": "API da lista de servidores",
++    "ServerListIndicators": "Indicadores de servidores",
++    "ServerPinner": "Fixar servidores",
++    "ServerSearch": "Buscar servidores",
++    "Settings": "Configurações",
++    "SharePerms": "Compartilhar permissões",
++    "ShikiCodeblocks": "Blocos de código com Shiki",
++    "ShipCalc": "Calculadora de afinidade",
++    "ShowAllMessageButtons": "Mostrar todos os botões de mensagem",
++    "ShowBadgesInChat": "Insígnias no chat",
++    "ShowConnections": "Mostrar conexões",
++    "ShowHiddenChannels": "Exibir canais ocultos",
++    "ShowHiddenThings": "Exibir itens ocultos",
++    "ShowMeYourName": "Mostrar nomes de usuários",
++    "ShowMessageEmbeds": "Mostrar prévias de mensagens",
++    "ShowResourceChannels": "Mostrar canais de recursos",
++    "ShowRolesInChat": "Cargos no chat",
++    "ShowSongName": "Mostrar nome da música",
++    "ShowTimeoutDuration": "Duração do castigo",
++    "ShowTypingUsers": "Mostrar quem está digitando",
++    "SidebarChat": "Chat na barra lateral",
++    "Signature": "Assinatura",
++    "SilenceUsers": "Silenciar usuários",
++    "SilentDelete": "Exclusão silenciosa",
++    "SilentEdit": "Edição silenciosa",
++    "SilentMessageToggle": "Alternar mensagem silenciosa",
++    "SilentTyping": "Digitação silenciosa",
++    "SmoothType": "Digitação suave",
++    "SmoothUI": "Animações suaves",
++    "Snowfall": "Neve na tela",
++    "SongLink": "Link da música",
++    "SongSpotlight": "Destaque musical",
++    "SortFriendRequests": "Ordenar pedidos de amizade",
++    "SortReactions": "Ordenar reações",
++    "SpaceOut": "Espaçar texto",
++    "SplitLargeMessages": "Dividir mensagens longas",
++    "SpotifyActivityToggle": "Alternar atividade do Spotify",
++    "SpotifyCrack": "Opções do Spotify",
++    "SpotifyLyricsStatus": "Letras do Spotify no status",
++    "SpotifyShareCommands": "Comandos para compartilhar Spotify",
++    "Starify": "Favoritos com estrela",
++    "StartupTimings": "Tempos de inicialização",
++    "StatusPresets": "Predefinições de status",
++    "StatusWhileActive": "Status durante a atividade",
++    "SteamStatusSync": "Sincronizar status do Steam",
++    "StereoScreenshareAudio": "Áudio estéreo na transmissão",
++    "StickerBlocker": "Bloquear figurinhas",
++    "StickerPaste": "Colar figurinhas",
++    "StopAutoUnread": "Evitar marcação automática como não lida",
++    "Streaks": "Sequências",
++    "StreamProof": "Privacidade na transmissão",
++    "StreamerShield": "Proteção para transmissões",
++    "StreamingCodecDisabler": "Desativar codecs de transmissão",
++    "Summaries": "Resumos",
++    "SuperReactionTweaks": "Ajustes de super-reações",
++    "SupportHelper": "Assistente de suporte",
++    "SurfaceClassesAPI": "API de classes da interface",
++    "SurfaceTranslate": "Tradução da interface",
++    "SuspiciousLinks": "Links suspeitos",
++    "TextReplace": "Substituir texto",
++    "TextScreenshot": "Capturar texto como imagem",
++    "ThemeAttributes": "Atributos de tema",
++    "ThemeLibrary": "Biblioteca de temas",
++    "ThemeStudio": "Estúdio de temas",
++    "TidalEmbeds": "Prévias do Tidal",
++    "Timezones": "Fusos horários",
++    "Title": "Título da janela",
++    "ToastNotifications": "Notificações flutuantes",
++    "ToggleVideoBind": "Atalho para alternar vídeo",
++    "ToneIndicators": "Indicadores de tom",
++    "Translate": "Traduzir",
++    "TriviaAI": "Perguntas com IA",
++    "TypingIndicator": "Indicador de digitação",
++    "TypingTweaks": "Ajustes de digitação",
++    "USRBG": "Fundos de perfil USRBG",
++    "Unindent": "Remover recuo",
++    "UnitConverter": "Conversor de unidades",
++    "UniversalMention": "Menção universal",
++    "UniversalVolume": "Volume universal",
++    "UnlimitedAccounts": "Várias contas",
++    "UnlimitedFavoriteGIFs": "GIFs favoritos sem limite",
++    "UnlockedAvatarZoom": "Zoom ampliado do avatar",
++    "UnreadCountBadge": "Insígnia de itens não lidos",
++    "UnsuppressEmbeds": "Restaurar prévias de links",
++    "UrlHighlighter": "Destacar links",
++    "UserAreaAPI": "API da área do usuário",
++    "UserMessagesPronouns": "Pronomes nas mensagens",
++    "UserPFP": "Fotos de perfil de usuários",
++    "UserSettingsAPI": "API das configurações de usuário",
++    "UserVoiceShow": "Voz dos usuários",
++    "UserpluginInstaller": "Instalador de extensões locais",
++    "VCPanelSettings": "Configurações do painel de voz",
++    "ValidReply": "Validar resposta",
++    "ValidUser": "Validar usuário",
++    "VcNarrator": "Narrador de chamadas",
++    "VibeCheck": "VibeCheck",
++    "ViewIcons": "Ver ícones",
++    "ViewRaw": "Ver dados originais",
++    "VoiceButtons": "Botões de voz",
++    "VoiceChannelLog": "Histórico do canal de voz",
++    "VoiceChatDoubleClick": "Entrar na chamada com clique duplo",
++    "VoiceChatUtilities": "Ferramentas de chat por voz",
++    "VoiceCount": "Contagem em canais de voz",
++    "VoiceDownload": "Baixar áudio",
++    "VoiceFakeDetector": "Indicador de estado de voz",
++    "VoiceJoinMessages": "Avisos de entrada em chamada",
++    "VoiceMessageTranscriber": "Transcrever mensagens de voz",
++    "VoiceMessages": "Mensagens de voz",
++    "VoiceMessagesInBackground": "Mensagens de voz em segundo plano",
++    "VoiceRejoin": "Voltar à chamada",
++    "VoiceServerInfo": "Informações do servidor de voz",
++    "VoiceSettings": "Configurações de voz",
++    "VoiceStats": "Estatísticas de voz",
++    "VoiceVUMeters": "Medidores de nível de voz",
++    "VolumeBooster": "Amplificador de volume",
++    "WaitForSlot": "Aguardar vaga na chamada",
++    "WebContextMenus": "Menus de contexto na web",
++    "WebKeybinds": "Atalhos de teclado na web",
++    "WebRTCLeakPrevent": "Proteção de privacidade WebRTC",
++    "WebRichPresence (arRPC)": "Presença na web com arRPC",
++    "WebScreenShareFixes": "Correções de compartilhamento na web",
++    "WebcamStartNotifier": "Aviso de ativação da câmera",
++    "WebpackTarball": "Arquivo de módulos do Webpack",
++    "Wellbeing": "Bem-estar",
++    "WhitelistedEmojis": "Emojis permitidos",
++    "WhoReacted": "Quem reagiu",
++    "WhosWatching": "Quem está assistindo",
++    "WigglyText": "Texto ondulado",
++    "WikiLookup": "Consultar a Wikipédia",
++    "WordCount": "Contagem de palavras",
++    "WriteUpperCase": "Escrever em maiúsculas",
++    "XSOverlay": "XSOverlay",
++    "YoutubeAdblock": "Bloqueio de anúncios no YouTube",
++    "ZIP+": "ZIP+",
++    "ZeroWidthSanitizer": "Limpar caracteres invisíveis",
++    "iLoveSpam": "Mensagens repetidas",
++    "oneko": "Gato oneko",
++    "petpet": "Carinho animado"
++};
++export default titles;
+diff --git a/src/components/settings/tabs/plugins/PluginModal.tsx b/src/components/settings/tabs/plugins/PluginModal.tsx
+index 502b11b..9632120 100644
+--- a/src/components/settings/tabs/plugins/PluginModal.tsx
++++ b/src/components/settings/tabs/plugins/PluginModal.tsx
+@@ -74,7 +74,7 @@ function PluginTags({ tags }: { tags: PluginTag[]; }) {
+ }
+ 
+ export default function PluginModal({ plugin, onRestartNeeded, onClose, transitionState, focusSetting }: PluginModalProps) {
+-    const { t, tPluginDesc } = useI18n();
++    const { t, tPluginDesc, tPluginName } = useI18n();
+     const pluginSettings = useSettings([`plugins.${plugin.name}.*`]).plugins[plugin.name];
+     const hasSettings = hasAnyVisibleSettings(plugin);
+ 
+@@ -194,7 +194,7 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
+             size="lg"
+             title={
+                 <div className={cl("header")}>
+-                    <BaseText tag="h1" weight="semibold" size="lg">{plugin.name}</BaseText>
++                    <BaseText tag="h1" weight="semibold" size="lg">{tPluginName(plugin.name)}</BaseText>
+                     {!pluginMeta.userPlugin && (
+                         <div className="vc-settings-modal-links">
+                             <GithubButton
+diff --git a/src/components/settings/tabs/plugins/PluginCard.tsx b/src/components/settings/tabs/plugins/PluginCard.tsx
+index 6d5ce49..c1d1d24 100644
+--- a/src/components/settings/tabs/plugins/PluginCard.tsx
++++ b/src/components/settings/tabs/plugins/PluginCard.tsx
+@@ -49,7 +49,7 @@ export function PluginCard(props: PluginCardProps) {
+ }
+ 
+ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, isNew, isPopular, matchedSettings }: PluginCardProps) {
+-    const { t, tPluginDesc } = useI18n();
++    const { t, tPluginDesc, tPluginName } = useI18n();
+     useSettings([`plugins.${plugin.name}.enabled` as any]);
+     const settings = Settings.plugins[plugin.name];
+     // Optimistic switch state while it animates, before the plugin is actually toggled
+@@ -197,7 +197,7 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
+ 
+     return (
+         <AddonCard
+-            name={plugin.name}
++            name={tPluginName(plugin.name)}
+             description={tPluginDesc(plugin.name, plugin.description)}
+             isNew={isNew}
+             isPopular={isPopular}
+@@ -221,7 +221,7 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
+             )}
+             infoButton={
+                 <button
+-                    role="switch"
++                    aria-label={tPluginName(plugin.name)}
+                     onClick={() => openSettings()}
+                     className={cl("info-button")}
+                 >

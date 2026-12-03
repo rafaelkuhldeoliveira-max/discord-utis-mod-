@@ -120,7 +120,7 @@
   "status.updateComplete": "Atualização concluída",
   "status.verifyingClient": "Verificando {0}...",
   "status.waitingLockedFile": "Aguardando a liberação de {0}…",
-  "tab.backups": "Backups",
+  "tab.backups": "Cópias de segurança",
   "tab.install": "Instalar",
   "tab.repair": "Reparar",
   "tab.uninstall": "Desinstalar"

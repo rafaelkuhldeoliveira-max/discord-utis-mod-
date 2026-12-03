@@ -2,8 +2,11 @@
 
 Código da adaptação do Endcord para Windows: configurações com o nome
 **OraculoX**, visual preto e carmesim e indicação das missões oficiais e do
-bot voluntário. O tema é opcional em **Theme Studio → OraculoX**. Os plugins
-originais da base não foram removidos.
+bot voluntário. O estúdio de temas também inclui a predefinição **OraculoX**.
+
+Em **Configurações → OraculoX → Missões e Orbs**, consulte o progresso e as recompensas
+das missões carregadas pelo Discord. **Abrir central de missões** leva à tela oficial
+de participação e coleta. A distribuição usa esse painel de leitura no lugar do Questify.
 
 A versão antiga do Oráculo X não foi substituída. Esta adaptação **não**
 porta Fake Mute, Fake Voice ou o executor automático de Orbs. A parte da
@@ -47,9 +50,9 @@ desligado. Use fones para evitar microfonia; fechar a aba ou clicar em
 O processamento acontece só no aparelho. Não grava nem substitui o
 microfone nas chamadas do Discord. Esta aba é para teste local.
 
-A versão de PC tem português do Brasil por padrão. Os nomes oficiais
-dos plugins permanecem para identificação, e textos não disponibilizados
-para tradução por plugins externos podem aparecer no idioma original.
+A versão de PC usa português do Brasil por padrão. Procure extensões pelo nome
+em português ou pelo identificador original. Nomes de campanhas e recompensas
+são exibidos no idioma em que o Discord os fornece.
 
 ## Pacote do instalador para Windows
 
