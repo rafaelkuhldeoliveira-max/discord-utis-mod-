@@ -4,8 +4,9 @@ Código da adaptação do Endcord para Windows: configurações com o nome
 **OraculoX**, visual preto e carmesim e indicação das missões oficiais e do
 bot voluntário. O estúdio de temas também inclui a predefinição **OraculoX**.
 
-Em **Configurações → OraculoX → Missões e Orbs**, consulte o progresso e as recompensas
-das missões carregadas pelo Discord. **Abrir central de missões** leva à tela oficial
+No menu principal de mensagens diretas, **Missões e Orbs** aparece abaixo de **Missões**.
+O mesmo painel abre em **OraculoX → Abrir painel de missões**. Consulte o saldo de Orbs,
+filtre pelo status e acompanhe o prazo e o progresso de cada objetivo. **Abrir central de missões** leva à tela oficial
 de participação e coleta. A distribuição usa esse painel de leitura no lugar do Questify.
 
 A versão antiga do Oráculo X não foi substituída. Esta adaptação **não**

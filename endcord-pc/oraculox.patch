@@ -689,10 +689,10 @@ index 8d1ba40..d90044f 100644
      return (
          <section className={`vc-settings-tab ${ENDCORD_THEME}`}>{children}</section>
 diff --git a/src/components/settings/tabs/endcord/index.tsx b/src/components/settings/tabs/endcord/index.tsx
-index 5ffab34..512e892 100644
+index 5ffab34..811f8bd 100644
 --- a/src/components/settings/tabs/endcord/index.tsx
 +++ b/src/components/settings/tabs/endcord/index.tsx
-@@ -9,17 +9,15 @@ import "./styles.css?screen";
+@@ -9,17 +9,16 @@ import "./styles.css?screen";
  import { openNotificationLogModal } from "@api/Notifications/notificationLog";
  import { isPluginEnabled, plugins } from "@api/PluginManager";
  import { BadgeDateFormat, useSettings } from "@api/Settings";
@@ -706,6 +706,7 @@ index 5ffab34..512e892 100644
 -import { HEART_PALETTE, HEART_ROWS, PANDA_PALETTE, PANDA_ROWS, PixelArt, SpecialCard } from "@components/settings/SpecialCard";
 +import { SpecialCard } from "@components/settings/SpecialCard";
  import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
++import { openQuestDashboard } from "@components/settings/tabs/quests";
  import { openContributorModal } from "@components/settings/tabs/plugins/ContributorModal";
  import { formatShortDate } from "@plugins/_api/badges/discordBadges";
  import SettingsPlugin from "@plugins/_core/settings";
@@ -714,7 +715,7 @@ index 5ffab34..512e892 100644
  import { classNameFactory } from "@utils/css";
  import { setEndcordLanguage, SUPPORTED_LANGUAGES, useI18n } from "@utils/i18n";
  import { identity, isPluginDev } from "@utils/misc";
-@@ -136,13 +134,14 @@ function Header() {
+@@ -136,13 +135,14 @@ function Header() {
  
      return (
          <header className={cl("header")}>
@@ -732,7 +733,7 @@ index 5ffab34..512e892 100644
                  <button className={cl("version")} onClick={tapVersion}>
                      v{VERSION} · {gitHash.slice(0, 7)}
                  </button>
-@@ -164,7 +163,6 @@ function QuickActions() {
+@@ -164,7 +164,6 @@ function QuickActions() {
              <Action Icon={CodeIcon} text={t("Edit QuickCSS")} onClick={() => EndcordNative.quickCss.openEditor()} />
              {!IS_WEB && <Action Icon={RestartPixelIcon} text={t("Relaunch Discord")} onClick={relaunch} />}
              {!IS_WEB && <Action Icon={FolderPixelIcon} text={t("Open Settings Folder")} onClick={() => EndcordNative.settings.openFolder()} />}
@@ -740,7 +741,7 @@ index 5ffab34..512e892 100644
          </div>
      );
  }
-@@ -185,9 +183,9 @@ function General() {
+@@ -185,9 +184,9 @@ function General() {
  
      return (
          <Group title={t("General")}>
@@ -752,7 +753,7 @@ index 5ffab34..512e892 100644
                      closeOnSelect={true}
                      select={v => setEndcordLanguage(v)}
                      isSelected={v => v === lang}
-@@ -216,7 +214,6 @@ function Appearance() {
+@@ -216,7 +215,6 @@ function Appearance() {
                  { key: "useQuickCss", title: t("Enable Custom CSS") },
                  { key: "pixelStyle", title: t("Pixel style"), description: t("Pixel corners, icons and lettering in Endcord's screens, like the installer") },
                  { key: "uiSounds", title: t("Play quiet sounds in Endcord's settings"), description: t("A soft click on switches, and a tone when something succeeds or fails") },
@@ -760,7 +761,7 @@ index 5ffab34..512e892 100644
                  { key: "hideContributorBadge", title: t("Hide the Endcord badges"), description: t("Leaves the developer and contributor badges off every profile on this PC. Other people who use Endcord still see them") }
              ]} />
          </Group>
-@@ -311,7 +308,7 @@ function Advanced() {
+@@ -311,7 +309,7 @@ function Advanced() {
      );
  }
  
@@ -769,7 +770,7 @@ index 5ffab34..512e892 100644
  function Cards() {
      const { t } = useI18n();
      const user = UserStore?.getCurrentUser();
-@@ -324,7 +321,6 @@ function Cards() {
+@@ -324,7 +322,6 @@ function Cards() {
                      title={t("Contributions")}
                      subtitle={t("Thank you for building Endcord")}
                      description={t("Your work ships to everyone who uses Endcord, and your profile carries the Endcord Contributor badge.")}
@@ -777,7 +778,7 @@ index 5ffab34..512e892 100644
                      actions={
                          <button className="ec-card-button ec-card-button-primary" onClick={() => openContributorModal(user)}>
                              {t("See your plugins")}
-@@ -332,25 +328,6 @@ function Cards() {
+@@ -332,25 +329,6 @@ function Cards() {
                      }
                  />
              )}
@@ -803,7 +804,7 @@ index 5ffab34..512e892 100644
          </>
      );
  }
-@@ -362,6 +339,12 @@ function EndcordSettings() {
+@@ -362,6 +340,14 @@ function EndcordSettings() {
              {IS_STANDALONE && !IS_UPDATER_DISABLED && <SecurityStatus />}
              <Cards />
              <QuickActions />
@@ -811,12 +812,14 @@ index 5ffab34..512e892 100644
 +                <Row title="Coleira OraculoX" description="Com o bot no servidor, configure os dois IDs com /coleira-configurar e ative com /coleira. A pessoa só acompanha depois de usar /seguir na mesma chamada e pode cancelar com /parar." />
 +            </Group>
 +            <Group title="Missões e Orbs">
-+                <Row title="Progresso real" description="Abra a aba Missões e Orbs ao lado de Voz para acompanhar as missões e consultar as recompensas." />
++                <Row title="Progresso real" description="Consulte o saldo de Orbs, os objetivos e o prazo de cada missão.">
++                    <button type="button" className={cl("button")} onClick={openQuestDashboard}>Abrir painel de missões</button>
++                </Row>
 +            </Group>
              <General />
              <Appearance />
              <Window />
-@@ -372,4 +355,4 @@ function EndcordSettings() {
+@@ -372,4 +358,4 @@ function EndcordSettings() {
      );
  }
  
@@ -1687,19 +1690,43 @@ index 922df15..b7bc516 100644
                  }
              }
 diff --git a/src/plugins/_core/settings.tsx b/src/plugins/_core/settings.tsx
-index 281c61d..d951452 100644
+index 281c61d..893bf44 100644
 --- a/src/plugins/_core/settings.tsx
 +++ b/src/plugins/_core/settings.tsx
-@@ -9,6 +9,8 @@ import { definePluginSettings } from "@api/Settings";
+@@ -9,6 +9,10 @@ import { definePluginSettings } from "@api/Settings";
  import { BackupTabIcon, DiagnosticsTabIcon, EndcordLogoIcon, PatchHelperTabIcon, PluginsTabIcon, ThemesTabIcon, UpdaterTabIcon } from "@components/EndcordIcons";
  import { PlaceholderIcon } from "@components/Icons";
  import { BackupAndRestoreTab, DiagnosticsTab, EndcordTab, PatchHelperTab, PluginsTab, ThemesTab, UpdaterTab } from "@components/settings/tabs";
 +import VoiceTab from "@components/settings/tabs/voice";
-+import QuestsTab from "@components/settings/tabs/quests";
++import QuestsTab, { openQuestDashboard } from "@components/settings/tabs/quests";
++import { mountQuestShortcut } from "./oraculoxQuestShortcut";
++import "./oraculoxQuestShortcut.css";
  import { Devs } from "@utils/constants";
  import { isTruthy } from "@utils/guards";
  import { t } from "@utils/i18n";
-@@ -207,11 +209,23 @@ export default definePlugin({
+@@ -64,6 +68,7 @@ interface EntryOptions {
+     Icon: ComponentType<IconProps>;
+ }
+ const GLIDE_SHOWN = "ec-side-lit";
++let removeQuestShortcut: (() => void) | undefined;
+ 
+ /**
+  * One hover highlight shared by Endcord's sidebar entries, sliding to whichever is under the pointer (like the
+@@ -141,6 +146,13 @@ export default definePlugin({
+ 
+     settings,
+ 
++    start() {
++        removeQuestShortcut = mountQuestShortcut(openQuestDashboard);
++    },
++    stop() {
++        removeQuestShortcut?.();
++    },
++
+     patches: [
+         {
+             find: "#{intl::COPY_VERSION}",
+@@ -207,11 +219,23 @@ export default definePlugin({
          const endcordEntries: SettingsLayoutNode[] = [
              buildEntry({
                  key: "endcord_main",
@@ -1725,7 +1752,7 @@ index 281c61d..d951452 100644
              buildEntry({
                  key: "endcord_plugins",
                  title: "Plugins",
-@@ -268,7 +282,7 @@ export default definePlugin({
+@@ -268,7 +292,7 @@ export default definePlugin({
          const endcordSection: SettingsLayoutNode = {
              key: "endcord_section",
              type: LayoutTypes.SECTION,
@@ -1952,13 +1979,14 @@ index e767460..795dc38 100644
  check("equal versions compare equal", m.compareVersions("4.1.0", "4.1") === 0);
 diff --git a/src/components/settings/tabs/quests/index.tsx b/src/components/settings/tabs/quests/index.tsx
 new file mode 100644
-index 0000000..1f475a3
+index 0000000..fba0e0c
 --- /dev/null
 +++ b/src/components/settings/tabs/quests/index.tsx
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,92 @@
 +/* OraculoX. SPDX-License-Identifier: GPL-3.0-or-later */
 +import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
-+import { FluxDispatcher, NavigationRouter, QuestStore, useStateFromStores } from "@webpack/common";
++import { EndcordModal } from "@components/EndcordModal";
++import { FluxDispatcher, NavigationRouter, openModal, QuestStore, RestAPI, useState, useStateFromStores } from "@webpack/common";
 +import type { Quest } from "@endcord/discord-types";
 +import "./styles.css?screen";
 +
@@ -1970,16 +1998,22 @@ index 0000000..1f475a3
 +    ACHIEVEMENT_IN_GAME: "Conquista no jogo", ACHIEVEMENT_IN_ACTIVITY: "Conquista na atividade"
 +};
 +
++function questState({ config, userStatus }: Quest) {
++    return userStatus?.claimedAt ? "Recompensa coletada" : userStatus?.completedAt ? "Missão concluída"
++        : Date.parse(config.expiresAt) <= Date.now() ? "Encerrada" : userStatus?.enrolledAt ? "Em andamento" : "Disponível";
++}
++
 +function QuestCard({ quest }: { quest: Quest; }) {
 +    const { config, userStatus } = quest;
-+    const state = userStatus?.claimedAt ? "Recompensa coletada" : userStatus?.completedAt ? "Missão concluída"
-+        : Date.parse(config.expiresAt) <= Date.now() ? "Encerrada" : userStatus?.enrolledAt ? "Em andamento" : "Disponível";
++    const state = questState(quest);
++    const deadline = Date.parse(config.expiresAt);
 +    const rewards = (config.rewardsConfig?.rewards ?? []).map(reward =>
 +        "orbQuantity" in reward && Number.isFinite(reward.orbQuantity)
 +            ? reward.orbQuantity.toLocaleString("pt-BR") + " Orbs" : reward.messages?.name).filter(Boolean);
 +    return <article>
 +        <h2>{config.messages?.questName || config.application?.name || "Missão"}</h2>
 +        <p>{state}{rewards.length > 0 && " · " + rewards.join(", ")}</p>
++        {Number.isFinite(deadline) && <p>Prazo: <time dateTime={new Date(deadline).toISOString()}>{new Date(deadline).toLocaleString("pt-BR")}</time></p>}
 +        {Object.entries(config.taskConfigV2?.tasks ?? {}).map(([key, task]) => {
 +            if (!task || !(task.target > 0)) return null;
 +            const value = userStatus?.progress?.[key]?.value;
@@ -1994,24 +2028,53 @@ index 0000000..1f475a3
 +}
 +
 +function QuestList() {
++    const [filter, setFilter] = useState("Todas");
 +    const quests = useStateFromStores([QuestStore], () => Array.from(QuestStore.quests.values())
 +        .filter(q => q.config && !q.preview && !QuestStore.excludedQuests?.has(q.id)));
-+    return quests.length ? <>{quests.map(quest => <QuestCard key={quest.id} quest={quest} />)}</>
++    const matching = quests.filter(q => filter === "Todas" || questState(q) === filter);
++    return quests.length ? <>
++        <label>Mostrar missões <select value={filter} onChange={e => setFilter(e.currentTarget.value)}>
++            {["Todas", "Disponível", "Em andamento", "Missão concluída", "Recompensa coletada", "Encerrada"].map(value => <option key={value}>{value}</option>)}
++        </select></label>
++        {matching.length ? matching.map(quest => <QuestCard key={quest.id} quest={quest} />) : <p>Nenhuma missão com esse status.</p>}
++    </>
 +        : <p>O Discord ainda não carregou missões para exibir aqui. Abra a central de missões para consultar as disponíveis.</p>;
 +}
 +
-+function QuestPanel() {
++function QuestPanel({ close }: { close?: () => void; } = {}) {
++    const [balance, setBalance] = useState("");
++    const [loading, setLoading] = useState(false);
++    async function readBalance() {
++        setLoading(true);
++        try {
++            const { body } = await RestAPI.get({ url: "/users/@me/virtual-currency/balance" });
++            const value = body?.balance;
++            setBalance(typeof value === "number" && Number.isFinite(value) ? value.toLocaleString("pt-BR") + " Orbs" : "Saldo indisponível");
++        } catch {
++            setBalance("Saldo indisponível");
++        } finally {
++            setLoading(false);
++        }
++    }
 +    return <SettingsTab><div className="ox-quests">
 +        <h1>Missões e Orbs</h1>
++        <div><button type="button" disabled={loading} onClick={readBalance}>{loading ? "Consultando…" : "Consultar saldo de Orbs"}</button> <span role="status">{balance}</span></div>
 +        <p>Acompanhe o progresso informado pelo Discord. Você pode aceitar missões e coletar recompensas na central oficial.</p>
 +        <button type="button" onClick={() => {
-+            FluxDispatcher.dispatch({ type: "USER_SETTINGS_MODAL_CLOSE" });
++            if (close) close();
++            else FluxDispatcher.dispatch({ type: "USER_SETTINGS_MODAL_CLOSE" });
 +            NavigationRouter.transitionTo("/quest-home");
 +        }}>Abrir central de missões</button>
 +        {QuestStore?.quests ? <QuestList /> : <p>A lista de missões ainda está indisponível.</p>}
 +    </div></SettingsTab>;
 +}
 +export default wrapTab(QuestPanel, "Missões e Orbs");
++
++export function openQuestDashboard() {
++    openModal(props => <EndcordModal {...props} size="lg" title="OraculoX">
++        <QuestPanel close={props.onClose} />
++    </EndcordModal>);
++}
 diff --git a/src/components/settings/tabs/quests/styles.css b/src/components/settings/tabs/quests/styles.css
 new file mode 100644
 index 0000000..78df0c4
@@ -2639,3 +2702,62 @@ index 6d5ce49..c1d1d24 100644
                      onClick={() => openSettings()}
                      className={cl("info-button")}
                  >
+diff --git a/src/plugins/_core/oraculoxQuestShortcut.ts b/src/plugins/_core/oraculoxQuestShortcut.ts
+new file mode 100644
+index 0000000..4b75f7f
+--- /dev/null
++++ b/src/plugins/_core/oraculoxQuestShortcut.ts
+@@ -0,0 +1,30 @@
++/** Put the action beside Discord's own entry, including after a sidebar remount. */
++export function mountQuestShortcut(open: () => void) {
++    const selector = 'nav a[href="/quest-home"], [role="navigation"] a[href="/quest-home"], [data-list-id="private-channels"] a[href="/quest-home"]';
++    const button = document.createElement("button");
++    button.type = "button";
++    button.className = "ox-main-quests";
++    button.textContent = "Missões e Orbs";
++    button.setAttribute("aria-label", "Missões e Orbs");
++    button.addEventListener("click", open);
++    let link: Element | null = null;
++    let row: Element | null = null;
++    let frame = 0;
++    const place = () => {
++        frame = 0;
++        link = document.querySelector(selector);
++        row = link?.closest("li, [role=listitem]") ?? link;
++        if (!row) return button.remove();
++        if (row.nextElementSibling !== button) row.after(button);
++    };
++    const observer = new MutationObserver(() => {
++        if (!frame && !(link?.isConnected && link.getAttribute("href") === "/quest-home" && row?.contains(link) && row.nextElementSibling === button)) frame = requestAnimationFrame(place);
++    });
++    observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
++    place();
++    return () => {
++        observer.disconnect();
++        cancelAnimationFrame(frame);
++        button.remove();
++    };
++}
+diff --git a/src/plugins/_core/oraculoxQuestShortcut.css b/src/plugins/_core/oraculoxQuestShortcut.css
+new file mode 100644
+index 0000000..fc51149
+--- /dev/null
++++ b/src/plugins/_core/oraculoxQuestShortcut.css
+@@ -0,0 +1,17 @@
++.ox-main-quests {
++    display: flex;
++    align-items: center;
++    gap: 10px;
++    width: calc(100% - 16px);
++    margin: 2px 8px;
++    padding: 8px 12px;
++    border-radius: 8px;
++    background: transparent;
++    color: var(--text-default, #f7eef1);
++    text-align: start;
++    font: inherit;
++    cursor: pointer;
++}
++.ox-main-quests::before { content: "X"; color: #ff637e; font-weight: 800; }
++.ox-main-quests:hover, .ox-main-quests:focus-visible { background: #541426; color: white; }
++.ox-main-quests:focus-visible { outline: 2px solid #ff829b; outline-offset: -2px; }
