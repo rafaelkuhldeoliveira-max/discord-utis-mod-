@@ -48,7 +48,11 @@ jobs:
           New-Item -ItemType Directory -Path $out | Out-Null
           Copy-Item (Join-Path $native "EndcordInstaller.exe") (Join-Path $out "OraculoX-Installer.exe")
           New-Item -ItemType Directory -Path (Join-Path $out "codigo-fonte") | Out-Null
-          Copy-Item (Join-Path $env:GITHUB_WORKSPACE "endcord-pc") (Join-Path $out "codigo-fonte") -Recurse -Exclude "build-cache"
+          $sourceOut = Join-Path $out "codigo-fonte"
+          $trackedSource = Join-Path $env:GITHUB_WORKSPACE "endcord-pc"
+          Get-ChildItem -LiteralPath $trackedSource -Force | Where-Object { $_.Name -ne "build-cache" } | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName -Destination $sourceOut -Recurse
+          }
           Copy-Item (Join-Path $native "oraculox-installer-preview") (Join-Path $out "telas-do-instalador") -Recurse
           $forbidden = Get-ChildItem (Join-Path $out "codigo-fonte") -Recurse -Directory | Where-Object { $_.Name -in @("node_modules", "build-cache", ".git") }
           if ($forbidden) { throw "Unexpected build or checkout files in source package." }

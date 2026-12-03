@@ -97,7 +97,7 @@
   "mig.reason.unsupportedPlugin": "Plugin não disponível no OraculoX",
   "mig.switchedShort": "Parece que você usava {0}.",
   "mig.welcomeTitle": "Encontramos suas configurações anteriores",
-  "privacy.note": "O cliente verifica atualizações no GitHub. Você pode ajustar a instalação automática em Configurações → Atualizações. Os plugins ativados podem usar serviços próprios.",
+  "privacy.note": "Esta versão não instala atualizações automáticas do Endcord. Os plugins que você ativar podem usar serviços próprios.",
   "prog.installingTitle": "Instalando OraculoX",
   "prog.repairingTitle": "Reparando OraculoX",
   "prog.uninstallingTitle": "Restaurando o Discord original",
