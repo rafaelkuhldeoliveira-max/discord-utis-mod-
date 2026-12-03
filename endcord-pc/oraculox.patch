@@ -256,7 +256,7 @@ index 926cbff..6374e99 100644
                  // 1d. Uninstalling one Discord keeps dist while an install on a custom path still loads it
                  string customRoot = Path.Combine(sandbox, "PortableDiscord");
 diff --git a/installer/UI/InstallerWindow.cs b/installer/UI/InstallerWindow.cs
-index 62d2e59..ce2fa8b 100644
+index 62d2e59..bf51552 100644
 --- a/installer/UI/InstallerWindow.cs
 +++ b/installer/UI/InstallerWindow.cs
 @@ -2,7 +2,6 @@ using System;
@@ -294,16 +294,28 @@ index 62d2e59..ce2fa8b 100644
          public static readonly Color Bamboo = Color.FromRgb(0x74, 0xD4, 0x9A);
          public static readonly Color Ember = Color.FromRgb(0xF0, 0x77, 0x6B);
          public static readonly Color Honey = Color.FromRgb(0xF2, 0xC1, 0x4E);
-@@ -360,7 +359,7 @@ namespace EndcordInstaller.UI
+@@ -310,6 +309,8 @@ namespace EndcordInstaller.UI
+         readonly InstallerPaths _paths;
+         readonly Prefs _prefs;
+         readonly BitmapSource _logo;
++        readonly BitmapSource _catAwake;
++        readonly BitmapSource _catSleeping;
+ 
+         readonly Grid _root;
+         readonly Grid _stage;
+@@ -359,8 +360,10 @@ namespace EndcordInstaller.UI
+             _prefs = new Prefs(_paths);
              Loc.Initialize(_prefs.Language);
              _logo = LoadLogo();
++            _catAwake = LoadCat(false);
++            _catSleeping = LoadCat(true);
  
 -            Title = "Endcord Installer";
 +            Title = "Instalador OraculoX";
              Width = WinW;
              Height = WinH;
              ResizeMode = ResizeMode.CanMinimize;
-@@ -413,7 +412,7 @@ namespace EndcordInstaller.UI
+@@ -413,7 +416,7 @@ namespace EndcordInstaller.UI
              }
              _headerLeft.Children.Add(new TextBlock
              {
@@ -312,7 +324,83 @@ index 62d2e59..ce2fa8b 100644
                  FontFamily = Ink.Display,
                  FontSize = 17,
                  FontWeight = FontWeights.SemiBold,
-@@ -1566,7 +1565,7 @@ namespace EndcordInstaller.UI
+@@ -730,7 +733,7 @@ namespace EndcordInstaller.UI
+ 
+             var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+             var logoHost = new Grid { Width = 300, Height = 300 };
+-            var img = new Image { Width = 300, Height = 300, Source = _logo };
++            var img = new Image { Width = 300, Height = 300, Source = _catAwake };
+             RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+             logoHost.Children.Add(img);
+             stack.Children.Add(logoHost);
+@@ -748,7 +751,7 @@ namespace EndcordInstaller.UI
+             stack.Children.Add(title);
+             g.Children.Add(stack);
+ 
+-            if (Motion.Disabled || _logo == null)
++            if (Motion.Disabled || _catAwake == null)
+             {
+                 title.Opacity = 1;
+                 return g;
+@@ -756,7 +759,7 @@ namespace EndcordInstaller.UI
+ 
+             int[] steps = { 10, 16, 26, 42, 70, 120 };
+             int i = 0;
+-            img.Source = Pixelate(_logo, steps[0]);
++            img.Source = Pixelate(_catAwake, steps[0]);
+             img.Opacity = 0;
+             Motion.To(img, OpacityProperty, 1, 160, Motion.OutSoft);
+             var timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(85) };
+@@ -765,12 +768,12 @@ namespace EndcordInstaller.UI
+                 i++;
+                 if (i < steps.Length)
+                 {
+-                    img.Source = Pixelate(_logo, steps[i]);
++                    img.Source = Pixelate(_catAwake, steps[i]);
+                     return;
+                 }
+                 timer.Stop();
+-                img.Source = _logo;
+-                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
++                img.Source = _catAwake;
++                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+                 Motion.To(title, OpacityProperty, 1, 400, Motion.OutSoft);
+                 var tt = new TranslateTransform(0, 8);
+                 title.RenderTransform = tt;
+@@ -1170,14 +1173,14 @@ namespace EndcordInstaller.UI
+             _streams = new Streamlines(WinW, 220);
+             _streams.VerticalAlignment = VerticalAlignment.Center;
+             stageArea.Children.Add(_streams);
+-            if (_logo != null)
++            if (_catSleeping != null)
+             {
+-                var img = new Image { Source = _logo, Width = 260, Height = 260, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+-                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
++                var img = new Image { Source = _catSleeping, Width = 260, Height = 260, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
++                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+                 stageArea.Children.Add(img);
+                 if (!Motion.Disabled)
+                 {
+-                    // Slow breathing, so the panda looks asleep on the letters.
++                    // Slow breathing, so the cat looks asleep.
+                     var st = new ScaleTransform(1, 1);
+                     img.RenderTransformOrigin = new Point(0.5, 0.55);
+                     img.RenderTransform = st;
+@@ -1230,10 +1233,10 @@ namespace EndcordInstaller.UI
+             // Same stage as the progress screen, so the logo stays put and the panda gets to react.
+             var stageArea = new Grid { Margin = new Thickness(0, -10, 0, 0) };
+             FrameworkElement hero;
+-            if (ok && _logo != null)
++            if (ok && _catAwake != null)
+             {
+-                var img = new Image { Source = _logo, Width = 260, Height = 260, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+-                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
++                var img = new Image { Source = _catAwake, Width = 260, Height = 260, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
++                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+                 hero = img;
+             }
+             else
+@@ -1566,7 +1569,7 @@ namespace EndcordInstaller.UI
                  ViewportUnits = BrushMappingMode.Absolute,
                  Viewbox = new Rect(0, 0, 24, 24),
                  ViewboxUnits = BrushMappingMode.Absolute,
@@ -321,7 +409,7 @@ index 62d2e59..ce2fa8b 100644
              };
              brush.Freeze();
              var r = new Rectangle { Fill = brush, IsHitTestVisible = false };
-@@ -1917,40 +1916,20 @@ namespace EndcordInstaller.UI
+@@ -1917,40 +1920,68 @@ namespace EndcordInstaller.UI
  
          internal static BitmapSource LoadLogo()
          {
@@ -356,7 +444,44 @@ index 62d2e59..ce2fa8b 100644
              }
 -            catch { }
 -            try
--            {
++            var bitmap = new RenderTargetBitmap(96, 96, 96, 96, PixelFormats.Pbgra32);
++            bitmap.Render(mark);
++            bitmap.Freeze();
++            return bitmap;
++        }
++
++        static BitmapSource LoadCat(bool sleeping)
++        {
++            string[] rows = {
++                "..kk.........kk..",
++                "..kPk.......kPk..",
++                "..kPPk.....kPPk..",
++                "..kPPWkkkkkWPPk..",
++                "..kWWWWKWWWWWWk..",
++                ".kWWWWKKKWWWWWWk.",
++                ".kWWWWWKWWWWWWWk.",
++                ".kWWKKEWWWWEKKWk.",
++                "kWWWWWWWWWWWWWWWk",
++                "kkkWWWWWWPWWWWkkk",
++                "kWWWWPWWKWWWPWWWk",
++                ".kWWWWKWWKWWWWWk.",
++                "..kWWWWKKWWWWWk..",
++                "...kkWWWWWWWkk...",
++                ".....kkkkkkk.....",
++                ".................",
++            };
++            var art = new DrawingVisual();
++            var palette = new Dictionary<char, SolidColorBrush> {
++                { 'K', Ink.Frozen(Color.FromRgb(0x64, 0x30, 0x44)) },
++                { 'k', Ink.Frozen(Color.FromRgb(0x9A, 0x41, 0x5D)) },
++                { 'W', Ink.Frozen(Color.FromRgb(0xF6, 0xAD, 0x67)) },
++                { 'w', Ink.Frozen(Color.FromRgb(0xFF, 0xD2, 0x9F)) },
++                { 'E', Ink.Frozen(Color.FromRgb(0xFF, 0xF5, 0xF7)) },
++                { 'P', Ink.Frozen(Color.FromRgb(0xFF, 0x78, 0x90)) },
++            };
++            const int pixel = 8;
++            using (var dc = art.RenderOpen())
+             {
 -                string local = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "app_logo.png");
 -                if (File.Exists(local))
 -                {
@@ -364,17 +489,26 @@ index 62d2e59..ce2fa8b 100644
 -                    bmp.Freeze();
 -                    return bmp;
 -                }
--            }
++                for (int y = 0; y < rows.Length; y++)
++                    for (int x = 0; x < rows[y].Length; x++)
++                    {
++                        char cell = rows[y][x];
++                        if (sleeping && cell == 'E') cell = 'K';
++                        SolidColorBrush brush;
++                        if (palette.TryGetValue(cell, out brush))
++                            dc.DrawRectangle(brush, null, new Rect(x * pixel, y * pixel, pixel, pixel));
++                    }
+             }
 -            catch { }
 -            return null;
-+            var bitmap = new RenderTargetBitmap(96, 96, 96, 96, PixelFormats.Pbgra32);
-+            bitmap.Render(mark);
++            var bitmap = new RenderTargetBitmap(rows[0].Length * pixel, rows.Length * pixel, 96, 96, PixelFormats.Pbgra32);
++            bitmap.Render(art);
 +            bitmap.Freeze();
 +            return bitmap;
          }
  
          static BitmapSource Pixelate(BitmapSource src, int size)
-@@ -1967,6 +1946,13 @@ namespace EndcordInstaller.UI
+@@ -1967,6 +1998,13 @@ namespace EndcordInstaller.UI
              Directory.CreateDirectory(outDir);
              Motion.Disabled = true;
              var w = new InstallerWindow(true);
@@ -524,6 +658,37 @@ index ffa5866..f72455c 100644
 -    <PixelArt className={classes(className, "ec-icon-pixel")} rows={SPARK_ROWS} palette={{ "#": "#9CCBFF", c: "#3D74E0", d: "#33456A" }} pixel={2} />
 +    <PixelArt className={classes(className, "ec-icon-pixel")} rows={SPARK_ROWS} palette={{ "#": "#ff7890", c: "#b91334", d: "#663044" }} pixel={2} />
  );
+diff --git a/src/components/delight/index.tsx b/src/components/delight/index.tsx
+index 7953591..b65a62f 100644
+--- a/src/components/delight/index.tsx
++++ b/src/components/delight/index.tsx
+@@ -272,7 +272,7 @@ export function EndOfListPanda() {
+ }
+ 
+ export function installDelight() {
+-    const panda = createKeySequence([..."panda"], () => peek(t("you called? 🐼")));
++    const panda = createKeySequence([..."gato"], () => peek(t("you called? 🐼")));
+     const konami = createKeySequence(KONAMI, () => {
+         bambooRain();
+         setTimeout(() => peek(t("↑↑↓↓←→←→BA, a classic")), 1_400);
+@@ -303,7 +303,7 @@ export function installDelight() {
+     Object.assign(window, {
+         panda() {
+             logger.log(`\n${PANDA_ROWS.map(row => row.replace(/[KkE]/g, "█").replace(/[Ww]/g, "░").replace(/P/g, "▒").replace(/\./g, " ")).join("\n")}`);
+-            return "🐼";
++            return "🐱";
+         },
+         bamboo() {
+             bambooRain();
+@@ -311,7 +311,7 @@ export function installDelight() {
+         },
+         pet() {
+             peek(t("*happy panda noises*"));
+-            return "💙";
++            return "❤️";
+         },
+         roll() {
+             barrelRoll();
 diff --git a/src/components/settings/SpecialCard.css b/src/components/settings/SpecialCard.css
 index cbe73d8..0e3dd9e 100644
 --- a/src/components/settings/SpecialCard.css
@@ -624,6 +789,92 @@ index cbe73d8..0e3dd9e 100644
  }
  
  .ec-card-button svg {
+diff --git a/src/components/settings/SpecialCard.tsx b/src/components/settings/SpecialCard.tsx
+index 94c031e..34234be 100644
+--- a/src/components/settings/SpecialCard.tsx
++++ b/src/components/settings/SpecialCard.tsx
+@@ -7,6 +7,8 @@
+ import "./SpecialCard.css";
+ 
+ import { classNameFactory } from "@utils/css";
++
++import { CAT_PALETTE, CAT_ROWS, SLEEPING_CAT_ROWS } from "./catArt";
+ import { classes } from "@utils/misc";
+ import type { CSSProperties, PropsWithChildren, ReactNode } from "react";
+ 
+@@ -70,30 +72,15 @@ export function PixelArt({ rows, palette, pixel = 5, className, style }: { rows:
+     );
+ }
+ 
+-// The panda from the Endcord logo
+-export const PANDA_ROWS = [
+-    "..kkk.......kkk..",
+-    ".kKKKk.....kKKKk.",
+-    ".KKKKKWWWWWKKKKK.",
+-    "..KKKWWWWWWWKKK..",
+-    "..WWWWWWWWWWWWW..",
+-    ".WWWWWWWWWWWWWWw.",
+-    ".WWKKKWWWWWKKKWw.",
+-    "WWKKEKKWWWKKEKKWw",
+-    "WWKKKKKWWWKKKKKWw",
+-    "WWWKKKWWWWWKKKWWw",
+-    "WWPPWWWKKKWWWPPWw",
+-    "WWPPWWWWKWWWWPPWw",
+-    ".WWWWWWKWKWWWWWw.",
+-    "..WWWWWWWWWWWWw..",
+-    "...wWWWWWWWWWw...",
+-    ".....wwwwwww.....",
+-];
+-// The fur is a shade lighter than the card and the ears have a rim light, so the silhouette reads on dark blue
+-export const PANDA_PALETTE = { K: "#232C40", k: "#4A5A80", W: "#F3F6FB", w: "#C9D3E4", E: "#FFFFFF", P: "#F4A6B8" };
++// Keep the existing names as compatibility aliases for the animation code.
++export const PANDA_ROWS = CAT_ROWS;
++export const PANDA_PALETTE = CAT_PALETTE;
++export const SLEEPING_PANDA_ROWS = SLEEPING_CAT_ROWS;
+ 
+-// On the logo it's asleep: no shine in the eyes, and a thin line for each lid
+-export const SLEEPING_PANDA_ROWS = PANDA_ROWS.map((row, y) => y === 7 ? row.replaceAll("E", "K") : y === 8 ? "WWKEEEKWWWKEEEKWw" : row);
++export function CatMark({ width = 51, asleep = false }: { width?: number; asleep?: boolean; }) {
++    return <PixelArt rows={asleep ? SLEEPING_CAT_ROWS : CAT_ROWS} palette={CAT_PALETTE}
++        pixel={Math.max(1, Math.floor(width / 17))} />;
++}
+ 
+ export const HEART_ROWS = [
+     ".HH...HH.",
+diff --git a/src/components/settings/catArt.ts b/src/components/settings/catArt.ts
+new file mode 100644
+index 0000000..9926bd6
+--- /dev/null
++++ b/src/components/settings/catArt.ts
+@@ -0,0 +1,28 @@
++/* OraculoX mascot. SPDX-License-Identifier: GPL-3.0-or-later */
++export const CAT_ROWS = [
++    "..kk.........kk..",
++    "..kPk.......kPk..",
++    "..kPPk.....kPPk..",
++    "..kPPWkkkkkWPPk..",
++    "..kWWWWKWWWWWWk..",
++    ".kWWWWKKKWWWWWWk.",
++    ".kWWWWWKWWWWWWWk.",
++    ".kWWKKEWWWWEKKWk.",
++    "kWWWWWWWWWWWWWWWk",
++    "kkkWWWWWWPWWWWkkk",
++    "kWWWWPWWKWWWPWWWk",
++    ".kWWWWKWWKWWWWWk.",
++    "..kWWWWKKWWWWWk..",
++    "...kkWWWWWWWkk...",
++    ".....kkkkkkk.....",
++    "................."
++];
++export const CAT_PALETTE = {
++    "K": "#643044",
++    "k": "#9A415D",
++    "W": "#F6AD67",
++    "w": "#FFD29F",
++    "E": "#FFF5F7",
++    "P": "#FF7890"
++};
++export const SLEEPING_CAT_ROWS = CAT_ROWS.map(row => row.replaceAll("E", "K"));
 diff --git a/src/components/settings/tabs/endcord/index.tsx b/src/components/settings/tabs/endcord/index.tsx
 index 5ffab34..b150c4a 100644
 --- a/src/components/settings/tabs/endcord/index.tsx
@@ -763,6 +1014,45 @@ index bd5542b..661b523 100644
  }
  
  .ec-home-version {
+diff --git a/src/components/settings/tabs/plugins/index.tsx b/src/components/settings/tabs/plugins/index.tsx
+index f9d19af..d18c6cf 100644
+--- a/src/components/settings/tabs/plugins/index.tsx
++++ b/src/components/settings/tabs/plugins/index.tsx
+@@ -7,6 +7,7 @@
+ import "./styles.css?screen";
+ 
+ import * as DataStore from "@api/DataStore";
++import { CatMark } from "@components/settings/SpecialCard";
+ import { isListedPlugin, isPluginEnabled } from "@api/PluginManager";
+ import { POPULAR_PLUGIN_ORDER } from "@api/PluginProfiles";
+ import { IS_SAFE_MODE } from "@api/SafeMode";
+@@ -14,7 +15,7 @@ import { useSettings } from "@api/Settings";
+ import { Card } from "@components/Card";
+ import { EndOfListPanda, peek } from "@components/delight";
+ import { Divider } from "@components/Divider";
+-import { AppsIcon, EndcordMark, PowerIcon, SleepIcon, SparkleIcon } from "@components/EndcordIcons";
++import { AppsIcon, PowerIcon, SleepIcon, SparkleIcon } from "@components/EndcordIcons";
+ import ErrorBoundary from "@components/ErrorBoundary";
+ import { HeadingTertiary } from "@components/Heading";
+ import { Paragraph } from "@components/Paragraph";
+@@ -137,7 +138,7 @@ function PluginStats({ enabled, total, fresh, status, onSelect }: PluginStatsPro
+ // Wakes when clicked (plugins/pandaVisits)
+ function EmptyPanda() {
+     const { SleepyPanda } = Plugins.PandaVisits as { SleepyPanda?: ComponentType<{ size: number; }>; };
+-    return SleepyPanda ? <SleepyPanda size={51} /> : <EndcordMark width={51} asleep />;
++    return SleepyPanda ? <SleepyPanda size={51} /> : <CatMark width={51} asleep />;
+ }
+ 
+ function ExcludedPluginsList({ search }: { search: string; }) {
+@@ -256,7 +257,7 @@ function PluginSettings() {
+     const onSearch = (query: string) => {
+         setSearchValue(prev => ({ ...prev, value: query }));
+         const word = query.trim().toLowerCase();
+-        if (word === "panda") peek(t("that's me! 🐼 no plugin, just a panda"));
++        if (word === "panda" || word === "gato") peek(t("that's me! 🐼 no plugin, just a panda"));
+         else if (word === "bamboo") peek(t("no bamboo plugin… yet 🎋"));
+     };
+     const onStatSelect = (status: SearchStatus) => setSearchValue(prev => ({ ...prev, status: prev.status === status ? SearchStatus.ALL : status }));
 diff --git a/src/components/settings/tabs/voice/index.tsx b/src/components/settings/tabs/voice/index.tsx
 new file mode 100644
 index 0000000..37be758
@@ -1297,12 +1587,23 @@ index 0000000..998b6e6
 +    }
 +}
 diff --git a/src/components/welcome/index.tsx b/src/components/welcome/index.tsx
-index c645327..cb99639 100644
+index c645327..ee8a44b 100644
 --- a/src/components/welcome/index.tsx
 +++ b/src/components/welcome/index.tsx
-@@ -142,9 +142,9 @@ function Hello({ pluginCount }: { pluginCount: number; }) {
+@@ -13,6 +13,7 @@ import { Settings, useSettings } from "@api/Settings";
+ import { enableScreenStyles } from "@api/Styles";
+ import { ChevronRightIcon, EndcordMark } from "@components/EndcordIcons";
+ import ErrorBoundary from "@components/ErrorBoundary";
++import { CatMark } from "@components/settings/SpecialCard";
+ import { useStarterPacks } from "@components/settings/StarterPacks";
+ import { Switch } from "@components/Switch";
+ import type ThemeStudio from "@plugins/themeStudio";
+@@ -140,11 +141,11 @@ function Hello({ pluginCount }: { pluginCount: number; }) {
+             <span className={cl("stage", { "stage-awake": awake })} aria-hidden="true">
+                 <span className={cl("floor")} />
                  <span className={cl("zz")}><span>z</span><span>z</span></span>
-                 <span className={cl("panda")}><EndcordMark width={102} asleep={!awake} /></span>
+-                <span className={cl("panda")}><EndcordMark width={102} asleep={!awake} /></span>
++                <span className={cl("panda")}><CatMark width={102} asleep={!awake} /></span>
              </span>
 -            <h1 className={classes(cl("title"), cl("in"))} style={at(0)}>{t("Welcome to Endcord")}</h1>
 +            <h1 className={classes(cl("title"), cl("in"))} style={at(0)}>{t("Welcome to OraculoX")}</h1>
@@ -1312,7 +1613,7 @@ index c645327..cb99639 100644
              </p>
              <p className={classes(cl("meta"), cl("in"))} style={at(2)}>
                  <span>{t("{count} plugins", { count: pluginCount })}</span>
-@@ -261,7 +261,7 @@ function Done({ added, restartNeeded }: { added: number; restartNeeded: boolean;
+@@ -261,7 +262,7 @@ function Done({ added, restartNeeded }: { added: number; restartNeeded: boolean;
                          {added ? t("{count} plugins are on", { count }) : t("You're set")}
                      </h2>
                      <p className={classes(cl("text"), cl("in"))} style={at(1)}>
@@ -1321,7 +1622,13 @@ index c645327..cb99639 100644
                      </p>
                      {restartNeeded && (
                          <p className={classes(cl("note"), cl("in"))} style={at(2)}>
-@@ -274,7 +274,7 @@ function Done({ added, restartNeeded }: { added: number; restartNeeded: boolean;
+@@ -269,12 +270,12 @@ function Done({ added, restartNeeded }: { added: number; restartNeeded: boolean;
+                         </p>
+                     )}
+                 </div>
+-                <span className={cl("done-panda")} aria-hidden="true"><EndcordMark width={68} /></span>
++                <span className={cl("done-panda")} aria-hidden="true"><CatMark width={68} /></span>
+             </div>
              <p className={classes(cl("label"), cl("in"))} style={at(3)}>{t("Good to know")}</p>
              <dl className={cl("facts")}>
                  <Fact index={4} label={t("Control Center")}>
@@ -1330,7 +1637,7 @@ index c645327..cb99639 100644
                  </Fact>
                  {isPluginEnabled("CommandPalette") && (
                      <Fact index={5} label={paletteKeys.map(key => <kbd key={key} className={cl("key")}>{key}</kbd>)}>
-@@ -484,13 +484,13 @@ function Welcome({ onClosed }: { onClosed(): void; }) {
+@@ -484,13 +485,13 @@ function Welcome({ onClosed }: { onClosed(): void; }) {
              role="dialog"
              aria-modal="true"
              aria-hidden={away || undefined}
@@ -1459,6 +1766,171 @@ index 4d79c15..c727b0b 100644
                  onClick={() => {
                      setAwake(true);
                      boop();
+diff --git a/src/plugins/oneko/panda.ts b/src/plugins/oneko/panda.ts
+index bfa6adc..56c6e37 100644
+--- a/src/plugins/oneko/panda.ts
++++ b/src/plugins/oneko/panda.ts
+@@ -6,22 +6,22 @@
+ 
+ import type { Pet } from "./pet";
+ 
+-// The panda from the Endcord logo. Follows the puppy, and falls asleep first
++// The OraculoX cat follows the puppy and falls asleep first. Keep the existing pet ID.
+ 
+ const PALETTE: Record<string, string> = {
+-    o: "#0e1220", // outline
+-    w: "#f3f6fb", // white fur
+-    s: "#c3ccdb", // white fur in shade
+-    k: "#262b38", // black fur
+-    e: "#f3f6fb", // shine in the eyes
+-    z: "#9ccbff" // the logo's ice-blue z
++    o: "#643044", // outline
++    w: "#F6AD67", // white fur
++    s: "#FFD29F", // white fur in shade
++    k: "#9A415D", // black fur
++    e: "#FFF5F7", // shine in the eyes
++    z: "#FF7890" // the logo's ice-blue z
+ };
+ 
+ const FRAMES: Pet["frames"] = {
+     run1: [
+         "................",
+-        "........kk...kk.",
+-        "........kooooko.",
++        "........k.....k.",
++        "........kkoookk.",
+         ".......owwwwwwwo",
+         ".......owkkwkkwo",
+         ".......okekwkeko",
+@@ -39,8 +39,8 @@ const FRAMES: Pet["frames"] = {
+     run2: [
+         "................",
+         "................",
+-        "........kk...kk.",
+-        "........kooooko.",
++        "........k.....k.",
++        "........kkoookk.",
+         ".......owwwwwwwo",
+         ".......owkkwkkwo",
+         ".......okekwkeko",
+@@ -56,8 +56,8 @@ const FRAMES: Pet["frames"] = {
+     ],
+     sit: [
+         "................",
+-        "...kkk....kkk...",
+-        "...kooooooook...",
++        "...k........k...",
++        "...kkooooookk...",
+         "...owwwwwwwwo...",
+         "..owwkkwwkkwwo..",
+         "..owkekwwkekwo..",
+@@ -79,8 +79,8 @@ const FRAMES: Pet["frames"] = {
+         "............z...",
+         "...........zzzz.",
+         "................",
+-        "........kk...kk.",
+-        "........kooooko.",
++        "........k.....k.",
++        "........kkoookk.",
+         ".......owwwwwwwo",
+         ".......owkkwkkwo",
+         "...oooooswwowwwo",
+@@ -97,8 +97,8 @@ const FRAMES: Pet["frames"] = {
+         ".............z..",
+         "............zzzz",
+         "................",
+-        "........kk...kk.",
+-        "........kooooko.",
++        "........k.....k.",
++        "........kkoookk.",
+         ".......owwwwwwwo",
+         ".......owkkwkkwo",
+         "...oooooswwowwwo",
+diff --git a/src/plugins/pandaVisits/art.ts b/src/plugins/pandaVisits/art.ts
+index 32f0a47..7b366ef 100644
+--- a/src/plugins/pandaVisits/art.ts
++++ b/src/plugins/pandaVisits/art.ts
+@@ -4,35 +4,18 @@
+  * SPDX-License-Identifier: GPL-3.0-or-later
+  */
+ 
+-// The visiting panda, head to toe, in the pixel style of the logo. Every frame is COLUMNS × ROWS: the head in the
++import { CAT_PALETTE, CAT_ROWS, SLEEPING_CAT_ROWS } from "@components/settings/catArt";
++
++const HEAD = CAT_ROWS;
++const SLEEPING_HEAD = SLEEPING_CAT_ROWS;
++
++// The visiting cat, head to toe, in the pixel style of the logo. Every frame is COLUMNS × ROWS: the head in the
+ // middle, three free columns on each side for raised arms
+ 
+ export const COLUMNS = 23;
+ export const ROWS = 25;
+ const HEAD_LEFT = 3;
+ 
+-// The logo's head (PANDA_ROWS in @components/settings/SpecialCard). Copied: a new import from the core would grow the
+-// script every start runs
+-const HEAD = [
+-    "..kkk.......kkk..",
+-    ".kKKKk.....kKKKk.",
+-    ".KKKKKWWWWWKKKKK.",
+-    "..KKKWWWWWWWKKK..",
+-    "..WWWWWWWWWWWWW..",
+-    ".WWWWWWWWWWWWWWw.",
+-    ".WWKKKWWWWWKKKWw.",
+-    "WWKKEKKWWWKKEKKWw",
+-    "WWKKKKKWWWKKKKKWw",
+-    "WWWKKKWWWWWKKKWWw",
+-    "WWPPWWWKKKWWWPPWw",
+-    "WWPPWWWWKWWWWPPWw",
+-    ".WWWWWWKWKWWWWWw.",
+-    "..WWWWWWWWWWWWw..",
+-    "...wWWWWWWWWWw...",
+-    ".....wwwwwww.....",
+-];
+-const SLEEPING_HEAD = HEAD.map((row, y) => y === 7 ? row.replaceAll("E", "K") : y === 8 ? "WWKEEEKWWWKEEEKWw" : row);
+-
+ // Arms down, from the shoulders, which the chin overlaps
+ const STAND = [
+     ".....KKKKKKKKKKKKK.....",
+@@ -118,6 +101,6 @@ export function frame(pose: Pose, asleep: boolean) {
+     ).join(""));
+ }
+ 
+-export const FUR: Record<string, string> = { K: "#232C40", k: "#4A5A80", W: "#F3F6FB", w: "#C9D3E4", E: "#FFFFFF", P: "#F4A6B8" };
++export const FUR: Record<string, string> = CAT_PALETTE;
+ // One visit in GOLDEN_CHANCE (see the plugin)
+ export const GOLDEN_FUR: Record<string, string> = { K: "#7A5416", k: "#A97A2A", W: "#FFD66B", w: "#E8B445", E: "#FFF6D8", P: "#F4A6B8" };
+diff --git a/src/plugins/pandaVisits/index.tsx b/src/plugins/pandaVisits/index.tsx
+index 52cdf00..49e6647 100644
+--- a/src/plugins/pandaVisits/index.tsx
++++ b/src/plugins/pandaVisits/index.tsx
+@@ -13,7 +13,7 @@ import * as DataStore from "@api/DataStore";
+ import { getIsEndcordHidden } from "@api/EndcordVisibility";
+ import { Settings } from "@api/Settings";
+ import { bambooRain, floatHearts, peek } from "@components/delight";
+-import { EndcordMark } from "@components/EndcordIcons";
++import { CatMark } from "@components/settings/SpecialCard";
+ import ErrorBoundary from "@components/ErrorBoundary";
+ import { Devs } from "@utils/constants";
+ import { classNameFactory, ENDCORD_THEME } from "@utils/css";
+@@ -62,7 +62,7 @@ const CAUGHT_KEY = "Endcord_pandasCaught";
+ const GOLDEN_KEY = "Endcord_goldenPandasCaught";
+ // Animations of which frame shows, which a catch drops instead of keeping
+ const FRAME = "frame";
+-const CALLS: [string, () => void][] = [["panda roll", () => roll()], ["panda party", () => roll({ party: true })]];
++const CALLS: [string, () => void][] = [["gato pula", () => roll()], ["gato festa", () => roll({ party: true })], ["panda roll", () => roll()], ["panda party", () => roll({ party: true })]];
+ const LONGEST_CALL = Math.max(...CALLS.map(([word]) => word.length));
+ 
+ const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+@@ -491,7 +491,7 @@ function SleepyPanda({ size }: { size: number; }) {
+ 
+     return (
+         <button className={cl("sleepy")} aria-label={t("Boop the panda")} onClick={wake}>
+-            <EndcordMark width={size} asleep={!awake} />
++            <CatMark width={size} asleep={!awake} />
+         </button>
+     );
+ }
 diff --git a/src/plugins/themeStudio/design.ts b/src/plugins/themeStudio/design.ts
 index 6df87ba..79f11b8 100644
 --- a/src/plugins/themeStudio/design.ts
@@ -1580,10 +2052,10 @@ index 0000000..c1ea0aa
 +    assert.deepEqual(DEFAULT_VOICE_SETTINGS, { preset: "natural", eq: { low: 0, mid: 0, high: 0 }, monitor: false });
 +});
 diff --git a/test/ui.mjs b/test/ui.mjs
-index e767460..7c8523d 100644
+index e767460..fc8a199 100644
 --- a/test/ui.mjs
 +++ b/test/ui.mjs
-@@ -57,6 +57,48 @@ function check(name, ok, detail = "") {
+@@ -57,6 +57,57 @@ function check(name, ok, detail = "") {
      if (!ok) failed++;
  }
  
@@ -1628,6 +2100,15 @@ index e767460..7c8523d 100644
 +const placeholders = text => (text.match(/\{[\w.-]+\}/g) ?? []).sort().join("|");
 +check("Brazilian Portuguese UI retains the original runtime placeholders",
 +    Object.entries(brazilianPortuguese).every(([phrase, translated]) => placeholders(phrase) === placeholders(translated)));
++
++const catFile = readFileSync(join(ROOT, "src/components/settings/catArt.ts"), "utf-8");
++const catShapes = catFile.match(/export const CAT_ROWS = (\[[\s\S]*?\]);/)?.[1];
++const catRows = catShapes ? JSON.parse(catShapes) : [];
++check("OraculoX has one cat art used in the app and compiled Windows welcome",
++    catRows.length === 16 && catRows.every(row => row.length === 17)
++    && catRows.some(row => row.includes("P")) && catRows.some(row => row.includes("E"))
++    && catRows.every(row => installerUi.includes(JSON.stringify(row)))
++    && welcome.includes("<CatMark width={102}"));
 +
  // ---- Which release gets announced --------------------------------------------------------------------------
  check("versions compare as numbers", m.compareVersions("4.0.33", "4.0.9") > 0 && m.compareVersions("4.1.0", "4.0.33") > 0);
