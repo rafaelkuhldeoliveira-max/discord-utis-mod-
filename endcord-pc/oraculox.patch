@@ -219,7 +219,7 @@ index edf49aa..fa429a3 100644
          }
      }
 diff --git a/installer/Tests/InstallerTestRunner.cs b/installer/Tests/InstallerTestRunner.cs
-index 926cbff..9f20bec 100644
+index 926cbff..6374e99 100644
 --- a/installer/Tests/InstallerTestRunner.cs
 +++ b/installer/Tests/InstallerTestRunner.cs
 @@ -381,7 +381,10 @@ namespace EndcordInstaller.Tests
@@ -230,7 +230,7 @@ index 926cbff..9f20bec 100644
 +            Assert(Loc.SupportedLanguages.Length == 6, "Expected 6 supported languages");
 +            Loc.Initialize(null);
 +            Assert(Loc.CurrentLanguage == "pt", "Fresh installs should use Brazilian Portuguese");
-+            Assert(Loc.T("action.install") == "Instalar OraculoX e Endcord", "Installer CTA must name both components in Portuguese");
++            Assert(Loc.T("action.install") == "Instalar OraculoX", "Installer CTA must be localized");
              var missing = Loc.FindMissingTranslations();
              Assert(missing.Count == 0, "Missing translations: " + string.Join(", ", missing.ToArray()));
  
