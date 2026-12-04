@@ -4,9 +4,8 @@ Código da adaptação do Endcord para Windows: configurações com o nome
 **OraculoX**, visual preto e carmesim e indicação das missões oficiais e do
 bot voluntário. O estúdio de temas também inclui a predefinição **OraculoX**.
 
-No menu principal de mensagens diretas, **Oraculo Orbs** aparece abaixo de **Missões**.
-Logo abaixo, **OraculoX** abre o painel integrado ao Endcord com as abas Painel, Missões, Amigos, Servidores, Otimizações e Diversos.
-Abra **Oraculo Orbs** para consultar o saldo de Orbs,
+Em **Configurações → OraculoX → Abrir painel OraculoX**, escolha entre Painel, Missões, Amigos, Servidores, Otimizações e Diversos.
+Na aba **Missões**, consulte o saldo de Orbs,
 filtre pelo status e acompanhe o prazo e o progresso de cada objetivo. **Abrir central de missões** leva à tela oficial
 de participação e coleta. A distribuição usa esse painel de leitura no lugar do Questify.
 
