@@ -1965,118 +1965,6 @@ index e767460..a015e9a 100644
  // ---- Which release gets announced --------------------------------------------------------------------------
  check("versions compare as numbers", m.compareVersions("4.0.33", "4.0.9") > 0 && m.compareVersions("4.1.0", "4.0.33") > 0);
  check("equal versions compare equal", m.compareVersions("4.1.0", "4.1") === 0);
-diff --git a/src/components/settings/tabs/quests/index.tsx b/src/components/settings/tabs/quests/index.tsx
-new file mode 100644
-index 0000000..c633409
---- /dev/null
-+++ b/src/components/settings/tabs/quests/index.tsx
-@@ -0,0 +1,86 @@
-+/* OraculoX. SPDX-License-Identifier: GPL-3.0-or-later */
-+import { SettingsTab } from "@components/settings/tabs/BaseTab";
-+import { NavigationRouter, QuestStore, RestAPI, useState, useStateFromStores } from "@webpack/common";
-+import type { Quest } from "@endcord/discord-types";
-+import "./styles.css?screen";
-+
-+const taskNames: Record<string, string> = {
-+    WATCH_VIDEO: "Assistir ao vídeo", WATCH_VIDEO_ON_MOBILE: "Assistir no celular",
-+    PLAY_ON_DESKTOP: "Jogar no PC", PLAY_ON_DESKTOP_V2: "Jogar no PC",
-+    STREAM_ON_DESKTOP: "Transmitir no PC", PLAY_ACTIVITY: "Participar da atividade",
-+    PLAY_ON_XBOX: "Jogar no Xbox", PLAY_ON_PLAYSTATION: "Jogar no PlayStation",
-+    ACHIEVEMENT_IN_GAME: "Conquista no jogo", ACHIEVEMENT_IN_ACTIVITY: "Conquista na atividade"
-+};
-+
-+function questState({ config, userStatus }: Quest) {
-+    return userStatus?.claimedAt ? "Recompensa coletada" : userStatus?.completedAt ? "Missão concluída"
-+        : Date.parse(config.expiresAt) <= Date.now() ? "Encerrada" : userStatus?.enrolledAt ? "Em andamento" : "Disponível";
-+}
-+
-+function QuestCard({ quest }: { quest: Quest; }) {
-+    const { config, userStatus } = quest;
-+    const state = questState(quest);
-+    const deadline = Date.parse(config.expiresAt);
-+    const rewards = (config.rewardsConfig?.rewards ?? []).map(reward =>
-+        "orbQuantity" in reward && Number.isFinite(reward.orbQuantity)
-+            ? reward.orbQuantity.toLocaleString("pt-BR") + " Orbs" : reward.messages?.name).filter(Boolean);
-+    return <article>
-+        <h2>{config.messages?.questName || config.application?.name || "Missão"}</h2>
-+        <p>{state}{rewards.length > 0 && " · " + rewards.join(", ")}</p>
-+        {Number.isFinite(deadline) && <p>Prazo: <time dateTime={new Date(deadline).toISOString()}>{new Date(deadline).toLocaleString("pt-BR")}</time></p>}
-+        {Object.entries(config.taskConfigV2?.tasks ?? {}).map(([key, task]) => {
-+            if (!task || !(task.target > 0)) return null;
-+            const value = userStatus?.progress?.[key]?.value;
-+            const percent = Number.isFinite(value) ? Math.min(100, Math.max(0, Math.floor(value! / task.target * 100))) : null;
-+            return <div key={key}>
-+                <span>{taskNames[key] ?? "Objetivo da missão"}</span>
-+                {percent !== null ? <> <progress aria-label={taskNames[key] ?? "Objetivo"} max={100} value={percent} /> {percent}%</>
-+                    : !userStatus?.completedAt && userStatus?.enrolledAt && " · Aguardando progresso do Discord"}
-+            </div>;
-+        })}
-+    </article>;
-+}
-+
-+function QuestList() {
-+    const [filter, setFilter] = useState("Todas");
-+    const quests = useStateFromStores([QuestStore], () => Array.from(QuestStore.quests.values())
-+        .filter(q => q.config && !q.preview && !QuestStore.excludedQuests?.has(q.id)));
-+    const matching = quests.filter(q => filter === "Todas" || questState(q) === filter);
-+    return quests.length ? <>
-+        <label>Mostrar missões <select value={filter} onChange={e => setFilter(e.currentTarget.value)}>
-+            {["Todas", "Disponível", "Em andamento", "Missão concluída", "Recompensa coletada", "Encerrada"].map(value => <option key={value}>{value}</option>)}
-+        </select></label>
-+        {matching.length ? matching.map(quest => <QuestCard key={quest.id} quest={quest} />) : <p>Nenhuma missão com esse status.</p>}
-+    </>
-+        : <p>O Discord ainda não carregou missões para exibir aqui. Abra a central de missões para consultar as disponíveis.</p>;
-+}
-+
-+export function QuestPanel({ close }: { close: () => void; }) {
-+    const [balance, setBalance] = useState("");
-+    const [loading, setLoading] = useState(false);
-+    async function readBalance() {
-+        setLoading(true);
-+        try {
-+            const { body } = await RestAPI.get({ url: "/users/@me/virtual-currency/balance" });
-+            const value = body?.balance;
-+            setBalance(typeof value === "number" && Number.isFinite(value) ? value.toLocaleString("pt-BR") + " Orbs" : "Saldo indisponível");
-+        } catch {
-+            setBalance("Saldo indisponível");
-+        } finally {
-+            setLoading(false);
-+        }
-+    }
-+    return <SettingsTab><div className="ox-quests">
-+        <section className="ox-orbs-wallet" aria-label="Carteira de Orbs">
-+            <div><h2>Saldo de Orbs</h2><strong role="status">{balance || "Ainda não consultado"}</strong></div>
-+            <button type="button" disabled={loading} onClick={readBalance}>{loading ? "Consultando…" : "Consultar saldo de Orbs"}</button>
-+        </section>
-+        <h2>Minhas missões</h2>
-+        <p>Consulte os objetivos abaixo. Para participar ou coletar uma recompensa, abra a central do Discord.</p>
-+        <button type="button" onClick={() => {
-+            close();
-+            NavigationRouter.transitionTo("/quest-home");
-+        }}>Abrir central de missões</button>
-+        {QuestStore?.quests ? <QuestList /> : <p>A lista de missões ainda está indisponível.</p>}
-+    </div></SettingsTab>;
-+}
-diff --git a/src/components/settings/tabs/quests/styles.css b/src/components/settings/tabs/quests/styles.css
-new file mode 100644
-index 0000000..f32c1e8
---- /dev/null
-+++ b/src/components/settings/tabs/quests/styles.css
-@@ -0,0 +1,14 @@
-+.ox-quests { display: grid; gap: 12px; max-width: 860px; color: var(--ec-paper); }
-+.ox-quests h1 { margin: 0; color: var(--ec-ice); font-size: 26px; }
-+.ox-quests h2 { margin: 0; font-size: 18px; }
-+.ox-quests p { color: var(--ec-mist); margin: 0; line-height: 1.5; }
-+.ox-quests article { display: grid; gap: 8px; padding: 16px; background: var(--ec-panel); border: 1px solid var(--ec-line); border-radius: var(--ec-radius); }
-+.ox-quests button { justify-self: start; color: var(--ec-paper); background: var(--ec-cobalt); border-radius: var(--ec-radius); padding: 9px 14px; font: inherit; cursor: pointer; }
-+.ox-quests button:hover { background: var(--ec-cobalt-hi); }
-+.ox-quests button:focus-visible { outline: 2px solid var(--ec-ice); outline-offset: 2px; }
-+.ox-quests progress { accent-color: var(--ec-cobalt-hi); vertical-align: middle; }
-+.ox-orbs-wallet { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: var(--ec-panel); border: 1px solid var(--ec-line); border-inline-start: 4px solid var(--ec-cobalt-hi); border-radius: var(--ec-radius); padding: 16px; }
-+.ox-orbs-wallet h2 { font-size: 14px; color: var(--ec-mist); }
-+.ox-orbs-wallet strong { display: block; margin-top: 4px; color: var(--ec-paper); font-size: 20px; }
-+.ox-quests select { padding: 6px 10px; color: var(--ec-paper); background: var(--ec-panel); border: 1px solid var(--ec-line); border-radius: var(--ec-radius); }
-+.ox-quests select:focus-visible { outline: 2px solid var(--ec-ice); }
 diff --git a/scripts/build/common.mjs b/scripts/build/common.mjs
 index cfe7e6f..f431617 100644
 --- a/scripts/build/common.mjs
@@ -2921,23 +2809,21 @@ index b8f2614..93fae1c 100644
                  var mark = new Image { Source = logo, Width = 34, Height = 34, Margin = new Thickness(-6, 0, 2, 0) };
 diff --git a/src/components/settings/tabs/dashboard/index.tsx b/src/components/settings/tabs/dashboard/index.tsx
 new file mode 100644
-index 0000000..1300c7a
+index 0000000..ee74b39
 --- /dev/null
 +++ b/src/components/settings/tabs/dashboard/index.tsx
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,67 @@
 +/* OraculoX. SPDX-License-Identifier: GPL-3.0-or-later */
 +import { EndcordModal } from "@components/EndcordModal";
 +import { Performance } from "@components/settings/tabs/endcord";
-+import { QuestPanel } from "@components/settings/tabs/quests";
 +import { openPrivateChannel } from "@utils/discord";
 +import { GuildStore, NavigationRouter, openModal, RelationshipStore, SettingsRouter, UserStore, useState, useStateFromStores } from "@webpack/common";
 +import "./styles.css?screen";
 +
-+const tabs = ["Painel", "Missões", "Amigos", "Servidores", "Otimizações", "Diversos"] as const;
++const tabs = ["Painel", "Amigos", "Servidores", "Otimizações", "Diversos"] as const;
 +type Tab = typeof tabs[number];
 +const tabIcons: Record<Tab, string> = {
 +    Painel: "M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z",
-+    Missões: "M5 21V4m0 1q3-3 7 0t7 0v9q-3 3-7 0t-7 0",
 +    Amigos: "M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M3 21v-2a7 7 0 0 1 14 0v2 M17 5a4 4 0 0 1 0 7 M20 15q2 2 2 6",
 +    Servidores: "M3 3h18v7H3z M3 14h18v7H3z M6 6.5h2 M6 17.5h2",
 +    Otimizações: "M3 6h9m5 0h4M3 17h4m5 0h9 M12 3h5v6h-5z M7 14h5v6H7z",
@@ -2981,9 +2867,7 @@ index 0000000..1300c7a
 +                <div className="ox-dashboard-brand"><div><small>CONTA DO DISCORD</small><h2>{user?.globalName || user?.username || "Minha conta"}</h2></div></div>
 +                <div className="ox-dashboard-cards">{([["Amigos", friends.length], ["Servidores", servers.length]] as const)
 +                    .map(([label, count]) => <button type="button" key={label} onClick={() => select(label)}><b>{count}</b>{count === 1 ? (label === "Amigos" ? "Amigo" : "Servidor") : label}</button>)}</div>
-+                <button type="button" className="ox-dashboard-action" onClick={() => select("Missões")}>Abrir Oraculo Orbs ›</button>
 +            </>}
-+            {tab === "Missões" && <QuestPanel close={close} />}
 +            {tab === "Amigos" && <Directory key="friends" friends entries={friends} open={id => { close(); openPrivateChannel(id); }} />}
 +            {tab === "Servidores" && <Directory key="servers" friends={false} entries={servers} open={id => { close(); NavigationRouter.transitionToGuild(id); }} />}
 +            {tab === "Otimizações" && <Performance />}
@@ -2998,15 +2882,15 @@ index 0000000..1300c7a
 +}
 diff --git a/src/components/settings/tabs/dashboard/styles.css b/src/components/settings/tabs/dashboard/styles.css
 new file mode 100644
-index 0000000..2c701e8
+index 0000000..4be4035
 --- /dev/null
 +++ b/src/components/settings/tabs/dashboard/styles.css
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,20 @@
 +.ox-dashboard { background:#160f13; color:#fff1f4; border:1px solid #613044; border-radius:12px; overflow:hidden; }
 +.ox-dashboard nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:7px; background:#26161e; border-bottom:1px solid #59303e; }
 +.ox-dashboard button { font:inherit; cursor:pointer; }
 +.ox-dashboard nav button { display:flex; align-items:center; justify-content:center; gap:6px; color:#e5cbd3; background:transparent; border:0; border-radius:7px; padding:8px 4px; font-size:13px; }
-+.ox-dashboard nav button[aria-pressed=true], .ox-dashboard .ox-dashboard-action { background:#a51c40; color:white; }
++.ox-dashboard nav button[aria-pressed=true] { background:#a51c40; color:white; }
 +.ox-dashboard button:focus-visible, .ox-dashboard input:focus-visible { outline:2px solid #ff8ca7; outline-offset:-2px; }
 +.ox-dashboard section[aria-label] { padding:16px; max-height:54vh; overflow:auto; }
 +.ox-dashboard-brand, .ox-dashboard li button { display:flex; align-items:center; gap:12px; }
@@ -3017,7 +2901,6 @@ index 0000000..2c701e8
 +.ox-dashboard-cards { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 +.ox-dashboard-cards button, .ox-dashboard li button { background:#2a1921; color:#fae6ed; border:1px solid #53303e; border-radius:8px; text-align:start; padding:12px; }
 +.ox-dashboard-cards b { display:block; font-size:24px; }
-+.ox-dashboard .ox-dashboard-action { padding:9px 14px; margin-top:12px; border:0; border-radius:7px; }
 +.ox-dashboard ul { padding:0; margin:6px 0; list-style:none; }
 +.ox-dashboard li button { width:100%; justify-content:space-between; margin:4px 0; }
 +.ox-dashboard li button:hover, .ox-dashboard-cards button:hover { border-color:#d55274; }
