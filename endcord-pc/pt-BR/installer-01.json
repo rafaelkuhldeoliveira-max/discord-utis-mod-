@@ -1,10 +1,10 @@
 {
   "action.cancel": "Cancelar",
-  "action.install": "Instalar OraculoX",
+  "action.install": "Instalar OraculoX e Endcord",
   "action.repair": "Reparar OraculoX",
   "action.uninstall": "Desinstalar OraculoX",
   "action.update": "Atualizar OraculoX",
-  "app.subtitle": "Uma modificação leve para o Discord",
+  "app.subtitle": "Painel OraculoX e Endcord para Discord",
   "app.title": "Instalador OraculoX",
   "backup.createBtn": "Criar backup",
   "backup.empty": "Um backup será criado automaticamente antes de alterar suas configurações.",

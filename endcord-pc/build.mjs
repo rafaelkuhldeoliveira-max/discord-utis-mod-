@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -76,6 +76,9 @@ try {
     const patchText = readFileSync(patch, "utf8").replace(/\r\n/g, "\n");
     run("git", ["apply", "--check", "-"], cwd, false, patchText);
     run("git", ["apply", "-"], cwd, false, patchText);
+    for (const name of ["installer.png", "installer.ico"]) {
+        copyFileSync(join(here, "branding", name), join(cwd, "installer", name));
+    }
     installPortugueseTables(cwd);
     run("pnpm", ["install", "--frozen-lockfile"], cwd);
     run("pnpm", ["buildStandalone", "--disable-updater"], cwd);
