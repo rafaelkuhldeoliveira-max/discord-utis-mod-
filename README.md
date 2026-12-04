@@ -1,6 +1,6 @@
 # OraculoX PC para Windows
 
-Para instalar ou atualizar, baixe o ZIP, extraia os arquivos e abra **OraculoX-Installer.exe**. [Baixar para Windows](https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/80caddcba72e8e2e61c2eb4bff415b0594caf55b/distribuicao/windows/OraculoX-Windows.zip)
+Para instalar ou atualizar, baixe o ZIP, extraia os arquivos e abra **OraculoX-Installer.exe**. [Baixar para Windows](https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/b348f6b7c1d790c343f7274838d40f3cf83b38ab/distribuicao/windows/OraculoX-Windows.zip)
 
 Deixe marcada a opção **Abrir o Discord automaticamente ao terminar**. Nas próximas vezes, use o atalho habitual do Discord. Em **Configurações → OraculoX → Voz**, ligue o teste do microfone para experimentar os efeitos locais de voz e o grave de DJ.
 
@@ -14,7 +14,7 @@ irm https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-
 
 O script confere o SHA-256 do pacote e do executável antes de abrir a janela **Instalador OraculoX**. Use a janela para escolher a instalação do Discord e confirmar a operação. O instalador também oferece reparo e desinstalação. A compilação atual não tem assinatura Authenticode.
 
-[Script do PowerShell](instalar-global.ps1) · [Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/80caddcba72e8e2e61c2eb4bff415b0594caf55b/distribuicao/windows) · [Fontes da versão de PC](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/20d9c085402b4ceef011773aee3798426337ac1a/endcord-pc)
+[Script do PowerShell](instalar-global.ps1) · [Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/b348f6b7c1d790c343f7274838d40f3cf83b38ab/distribuicao/windows) · [Fontes da versão de PC](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/3c6861184208ccdfe348fa491eba26e163470ccb/endcord-pc)
 
 ## DiscordUtils Mod (projeto anterior)
 
