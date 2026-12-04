@@ -1,8 +1,7 @@
 # OraculoX para PC
 
 Código da adaptação do Endcord para Windows: configurações com o nome
-**OraculoX**, visual preto e carmesim e indicação das missões oficiais e do
-bot voluntário. O estúdio de temas também inclui a predefinição **OraculoX**.
+**OraculoX**, visual preto e carmesim e acesso às missões oficiais. O estúdio de temas também inclui a predefinição **OraculoX**.
 
 Em **Configurações → OraculoX → Abrir painel OraculoX**, escolha entre Painel, Missões, Amigos, Servidores, Otimizações e Diversos.
 Na aba **Missões**, consulte o saldo de Orbs,
@@ -10,9 +9,7 @@ filtre pelo status e acompanhe o prazo e o progresso de cada objetivo. **Abrir c
 de participação e coleta. A distribuição usa esse painel de leitura no lugar do Questify.
 
 A versão antiga do Oráculo X não foi substituída. Esta adaptação **não**
-porta Fake Mute, Fake Voice ou o executor automático de Orbs. A parte da
-Coleira indica o fluxo do bot oficial com autorização; o comando
-`/coleira-configurar` depende da atualização separada do bot.
+porta Fake Mute, Fake Voice ou o executor automático de Orbs.
 
 ## Compilar e testar
 

@@ -695,7 +695,7 @@ index 8d1ba40..d90044f 100644
      return (
          <section className={`vc-settings-tab ${ENDCORD_THEME}`}>{children}</section>
 diff --git a/src/components/settings/tabs/endcord/index.tsx b/src/components/settings/tabs/endcord/index.tsx
-index 5ffab34..990c46c 100644
+index 5ffab34..654e62b 100644
 --- a/src/components/settings/tabs/endcord/index.tsx
 +++ b/src/components/settings/tabs/endcord/index.tsx
 @@ -9,17 +9,15 @@ import "./styles.css?screen";
@@ -824,17 +824,7 @@ index 5ffab34..990c46c 100644
          </>
      );
  }
-@@ -362,6 +340,9 @@ function EndcordSettings() {
-             {IS_STANDALONE && !IS_UPDATER_DISABLED && <SecurityStatus />}
-             <Cards />
-             <QuickActions />
-+            <Group title="Acompanhamento voluntário">
-+                <Row title="Coleira OraculoX" description="Com o bot no servidor, configure os dois IDs com /coleira-configurar e ative com /coleira. A pessoa só acompanha depois de usar /seguir na mesma chamada e pode cancelar com /parar." />
-+            </Group>
-             <General />
-             <Appearance />
-             <Window />
-@@ -372,4 +353,4 @@ function EndcordSettings() {
+@@ -372,4 +350,4 @@ function EndcordSettings() {
      );
  }
  
