@@ -256,7 +256,7 @@ index 926cbff..9f20bec 100644
                  // 1d. Uninstalling one Discord keeps dist while an install on a custom path still loads it
                  string customRoot = Path.Combine(sandbox, "PortableDiscord");
 diff --git a/installer/UI/InstallerWindow.cs b/installer/UI/InstallerWindow.cs
-index 62d2e59..9d46fd0 100644
+index 62d2e59..c6ccca3 100644
 --- a/installer/UI/InstallerWindow.cs
 +++ b/installer/UI/InstallerWindow.cs
 @@ -2,7 +2,6 @@ using System;
@@ -314,6 +314,15 @@ index 62d2e59..9d46fd0 100644
                  FontFamily = Ink.Display,
                  FontSize = 17,
                  FontWeight = FontWeights.SemiBold,
+@@ -742,7 +742,7 @@ namespace EndcordInstaller.UI
+                 FontSize = 13.5,
+                 Foreground = Ink.Frozen(Ink.Mist),
+                 HorizontalAlignment = HorizontalAlignment.Center,
+-                Margin = new Thickness(0, -48, 0, 0),
++                Margin = new Thickness(0, 12, 0, 0),
+                 Opacity = 0
+             };
+             stack.Children.Add(title);
 @@ -1022,17 +1022,15 @@ namespace EndcordInstaller.UI
  
                  var bottom = new StackPanel();
