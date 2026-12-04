@@ -1,10 +1,10 @@
 # OraculoX PC para Windows
 
-Para instalar ou atualizar, baixe o ZIP, extraia os arquivos e abra **OraculoX-Installer.exe**. [Baixar para Windows](https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/b348f6b7c1d790c343f7274838d40f3cf83b38ab/distribuicao/windows/OraculoX-Windows.zip)
+Para instalar ou atualizar, baixe o ZIP, extraia os arquivos e abra **OraculoX-Installer.exe**. [Baixar para Windows](https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/3d39b1a4b80de58c3df0f07d390cad632a7baa4e/distribuicao/windows/OraculoX-Windows.zip)
 
 Deixe marcada a opção **Abrir o Discord automaticamente ao terminar**. Nas próximas vezes, use o atalho habitual do Discord. Em **Configurações → OraculoX → Voz**, ligue o teste do microfone para experimentar os efeitos locais de voz e o grave de DJ.
 
-No menu de mensagens diretas, **Oraculo Orbs** fica abaixo de **Missões**. Consulte o saldo, o prazo e o progresso informado pelo Discord. Use **Abrir central de missões** para participar e coletar recompensas. Em **Extensões**, pesquise pelo nome em português ou pelo identificador original.
+No instalador, escolha o cliente e clique em **Instalar OraculoX** para instalar o painel junto com o Endcord. No menu de mensagens diretas, **Oraculo Orbs** fica abaixo de **Missões**. O atalho **OraculoX**, logo em seguida, abre as abas **Painel**, **Missões**, **Amigos**, **Servidores**, **Otimizações** e **Diversos**. Em **Oraculo Orbs**, você pode ver suas missões. Consulte o saldo, o prazo e o progresso informado pelo Discord. Use **Abrir central de missões** para participar e coletar recompensas. Em **Extensões**, pesquise pelo nome em português ou pelo identificador original.
 
 Se preferir usar o PowerShell, execute o comando abaixo para abrir o instalador.
 
@@ -14,7 +14,7 @@ irm https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-
 
 O script confere o SHA-256 do pacote e do executável antes de abrir a janela **Instalador OraculoX**. Use a janela para escolher a instalação do Discord e confirmar a operação. O instalador também oferece reparo e desinstalação. A compilação atual não tem assinatura Authenticode.
 
-[Script do PowerShell](instalar-global.ps1) · [Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/b348f6b7c1d790c343f7274838d40f3cf83b38ab/distribuicao/windows) · [Fontes da versão de PC](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/3c6861184208ccdfe348fa491eba26e163470ccb/endcord-pc)
+[Script do PowerShell](instalar-global.ps1) · [Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/3d39b1a4b80de58c3df0f07d390cad632a7baa4e/distribuicao/windows) · [Fontes da versão de PC](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/ae8857c8d5e200b7211b7ae591bc43117bb5d415/endcord-pc)
 
 ## DiscordUtils Mod (projeto anterior)
 
