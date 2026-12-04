@@ -219,7 +219,7 @@ index edf49aa..fa429a3 100644
          }
      }
 diff --git a/installer/Tests/InstallerTestRunner.cs b/installer/Tests/InstallerTestRunner.cs
-index 926cbff..6374e99 100644
+index 926cbff..9f20bec 100644
 --- a/installer/Tests/InstallerTestRunner.cs
 +++ b/installer/Tests/InstallerTestRunner.cs
 @@ -381,7 +381,10 @@ namespace EndcordInstaller.Tests
@@ -230,7 +230,7 @@ index 926cbff..6374e99 100644
 +            Assert(Loc.SupportedLanguages.Length == 6, "Expected 6 supported languages");
 +            Loc.Initialize(null);
 +            Assert(Loc.CurrentLanguage == "pt", "Fresh installs should use Brazilian Portuguese");
-+            Assert(Loc.T("action.install") == "Instalar OraculoX", "Installer CTA must be localized");
++            Assert(Loc.T("action.install") == "Instalar OraculoX e Endcord", "Installer CTA must name both components in Portuguese");
              var missing = Loc.FindMissingTranslations();
              Assert(missing.Count == 0, "Missing translations: " + string.Join(", ", missing.ToArray()));
  
@@ -3129,10 +3129,10 @@ index b8f2614..93fae1c 100644
                  var mark = new Image { Source = logo, Width = 34, Height = 34, Margin = new Thickness(-6, 0, 2, 0) };
 diff --git a/src/components/settings/tabs/dashboard/index.tsx b/src/components/settings/tabs/dashboard/index.tsx
 new file mode 100644
-index 0000000..320c316
+index 0000000..1300c7a
 --- /dev/null
 +++ b/src/components/settings/tabs/dashboard/index.tsx
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,71 @@
 +/* OraculoX. SPDX-License-Identifier: GPL-3.0-or-later */
 +import { EndcordModal } from "@components/EndcordModal";
 +import { Performance } from "@components/settings/tabs/endcord";
@@ -3143,6 +3143,14 @@ index 0000000..320c316
 +
 +const tabs = ["Painel", "Missões", "Amigos", "Servidores", "Otimizações", "Diversos"] as const;
 +type Tab = typeof tabs[number];
++const tabIcons: Record<Tab, string> = {
++    Painel: "M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z",
++    Missões: "M5 21V4m0 1q3-3 7 0t7 0v9q-3 3-7 0t-7 0",
++    Amigos: "M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M3 21v-2a7 7 0 0 1 14 0v2 M17 5a4 4 0 0 1 0 7 M20 15q2 2 2 6",
++    Servidores: "M3 3h18v7H3z M3 14h18v7H3z M6 6.5h2 M6 17.5h2",
++    Otimizações: "M3 6h9m5 0h4M3 17h4m5 0h9 M12 3h5v6h-5z M7 14h5v6H7z",
++    Diversos: "M3 5h18 M3 12h18 M3 19h18"
++};
 +type Entry = { id: string; name: string; };
 +const settingsLinks = [
 +    ["Extensões", "endcord_plugins_panel"], ["Temas", "endcord_themes_panel"],
@@ -3174,12 +3182,13 @@ index 0000000..320c316
 +    const user = useStateFromStores([UserStore], () => UserStore.getCurrentUser());
 +    return <div className="ox-dashboard">
 +        <nav aria-label="Seções do OraculoX">{tabs.map(name => <button type="button" aria-pressed={tab === name}
-+            key={name} onClick={() => select(name)}>{name}</button>)}</nav>
++            key={name} onClick={() => select(name)}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"
++                fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={tabIcons[name]} /></svg>{name}</button>)}</nav>
 +        <section aria-label={tab}>
 +            {tab === "Painel" && <>
 +                <div className="ox-dashboard-brand"><div><small>CONTA DO DISCORD</small><h2>{user?.globalName || user?.username || "Minha conta"}</h2></div></div>
 +                <div className="ox-dashboard-cards">{([["Amigos", friends.length], ["Servidores", servers.length]] as const)
-+                    .map(([label, count]) => <button type="button" key={label} onClick={() => select(label)}><b>{count}</b>{label}</button>)}</div>
++                    .map(([label, count]) => <button type="button" key={label} onClick={() => select(label)}><b>{count}</b>{count === 1 ? (label === "Amigos" ? "Amigo" : "Servidor") : label}</button>)}</div>
 +                <button type="button" className="ox-dashboard-action" onClick={() => select("Missões")}>Abrir Oraculo Orbs ›</button>
 +            </>}
 +            {tab === "Missões" && <QuestPanel close={close} />}
@@ -3197,14 +3206,14 @@ index 0000000..320c316
 +}
 diff --git a/src/components/settings/tabs/dashboard/styles.css b/src/components/settings/tabs/dashboard/styles.css
 new file mode 100644
-index 0000000..7ddcaf2
+index 0000000..2385197
 --- /dev/null
 +++ b/src/components/settings/tabs/dashboard/styles.css
 @@ -0,0 +1,21 @@
 +.ox-dashboard { background:#160f13; color:#fff1f4; border:1px solid #613044; border-radius:12px; overflow:hidden; }
 +.ox-dashboard nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:7px; background:#26161e; border-bottom:1px solid #59303e; }
 +.ox-dashboard button { font:inherit; cursor:pointer; }
-+.ox-dashboard nav button { color:#e5cbd3; background:transparent; border:0; border-radius:7px; padding:8px 4px; font-size:13px; }
++.ox-dashboard nav button { display:flex; align-items:center; justify-content:center; gap:6px; color:#e5cbd3; background:transparent; border:0; border-radius:7px; padding:8px 4px; font-size:13px; }
 +.ox-dashboard nav button[aria-pressed=true], .ox-dashboard .ox-dashboard-action { background:#a51c40; color:white; }
 +.ox-dashboard button:focus-visible, .ox-dashboard input:focus-visible { outline:2px solid #ff8ca7; outline-offset:-2px; }
 +.ox-dashboard section[aria-label] { padding:16px; max-height:54vh; overflow:auto; }
