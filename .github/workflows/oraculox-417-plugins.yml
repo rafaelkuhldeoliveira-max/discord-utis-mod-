@@ -1,0 +1,181 @@
+name: OraculoX 4.1.7 - restaurar plugins e publicar
+on:
+  push:
+    branches: [oraculox-417-plugins]
+    paths: ['.github/workflows/oraculox-417-plugins.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: oraculox-417-plugins
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9d346daab3a51336de9d201ba96bac4f62388958
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Endcord/Endcord
+          ref: ca350b148a2f7900575b479895edda10a814d9a3
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Reconstituir fonte da compilacao 4.1.6
+        run: |
+          python -m pip install Pillow
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python baseline/scripts/recover_oraculox.py --out recovery-source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Substituir exclusivamente src/plugins e verificar integridade
+        run: |
+          @'
+          from pathlib import Path
+          import hashlib, json, shutil
+          root = Path("recovery-source")
+          src = Path("upstream/src/plugins")
+          dst = root / "src/plugins"
+          def manifest(path, exclude_plugins=False):
+              return {p.relative_to(path).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                      for p in sorted(path.rglob("*")) if p.is_file()
+                      and not (exclude_plugins and p.relative_to(path).parts[:2] == ("src", "plugins"))}
+          assert src.is_dir() and dst.is_dir(), "Missing plugin directory"
+          assert not any(p.is_symlink() for p in src.rglob("*")), "Unexpected symlink in upstream"
+          expected = manifest(src)
+          directories = sorted(p.name for p in src.iterdir() if p.is_dir())
+          assert len(directories) == 484, f"Unexpected folder count: {len(directories)}"
+          before = manifest(root, True)
+          shutil.rmtree(dst)
+          shutil.copytree(src, dst)
+          assert manifest(dst) == expected, "Plugin copy differs from upstream"
+          assert manifest(root, True) == before, "Non-plugin content changed"
+          report = {"upstream_commit": "ca350b148a2f7900575b479895edda10a814d9a3", "baseline_commit": "9d346daab3a51336de9d201ba96bac4f62388958", "plugin_folders": len(directories), "plugin_files": len(expected), "folders": directories, "unchanged_non_plugin_files": len(before)}
+          Path("plugin-manifest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          print(json.dumps({k:v for k,v in report.items() if k != "folders"}))
+          # Only release version metadata changes outside the plugin directory.
+          for rel, old, new in [("package.json", '"version": "4.1.6"', '"version": "4.1.7"'), ("installer/InstallerGUI.cs", "4.1.6.0", "4.1.7.0")]:
+              path = root / rel
+              value = path.read_text(encoding="utf-8")
+              assert old in value, f"Version marker absent: {rel}"
+              path.write_text(value.replace(old, new), encoding="utf-8")
+          changed = {k for k,v in manifest(root, True).items() if before.get(k) != v}
+          assert changed == {"package.json", "installer/InstallerGUI.cs"}, changed
+          '@ | Set-Content -LiteralPath restore-plugins.py -Encoding utf8
+          python restore-plugins.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Instalar dependencias da base original
+        working-directory: recovery-source
+        run: |
+          npm install -g pnpm@11.9.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm install --frozen-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compilar plugins e testar renderer
+        working-directory: recovery-source
+        run: |
+          $env:ENDCORD_NO_PLUGIN_CHUNKS = '1'
+          pnpm exec tsc --noEmit --pretty false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --require=./scripts/suppressExperimentalWarnings.js scripts/build/build.mjs --standalone --disable-updater
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in @('patcher.js', 'preload.js', 'renderer.js')) {
+            node --check (Join-Path 'dist' $file)
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if (-not (Test-Path test/ui.mjs)) { throw 'Teste de interface ausente.' }
+          node test/ui.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compilar instalador e gerar pacote verificado
+        working-directory: recovery-source
+        run: |
+          $output = Join-Path $env:GITHUB_WORKSPACE 'release-output'
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/buildOraculoXInstaller.ps1 -OutputDirectory $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = Join-Path $output 'OraculoX-Installer.exe'
+          $package = Join-Path $output 'OraculoX-Windows.zip'
+          Compress-Archive -LiteralPath $exe -DestinationPath $package -Force
+          $zipHash = (Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash.ToLowerInvariant()
+          $exeHash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllLines((Join-Path $output 'SHA256SUMS.txt'), @("$zipHash  OraculoX-Windows.zip", "$exeHash  OraculoX-Installer.exe"))
+          Copy-Item (Join-Path $env:GITHUB_WORKSPACE 'plugin-manifest.json') $output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OraculoX-4.1.7-plugins
+          path: release-output/
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: OraculoX-4.1.7-plugins
+          path: ${{ runner.temp }}/oraculox-417
+      - name: Publicar pacote somente apos compilacao e testes
+        shell: pwsh
+        run: |
+          $source = Join-Path $env:RUNNER_TEMP 'oraculox-417'
+          $package = Join-Path $source 'OraculoX-Windows.zip'
+          $exe = Join-Path $source 'OraculoX-Installer.exe'
+          $report = Get-Content (Join-Path $source 'plugin-manifest.json') -Raw | ConvertFrom-Json
+          if ($report.plugin_folders -ne 484 -or $report.upstream_commit -ne 'ca350b148a2f7900575b479895edda10a814d9a3') { throw 'Origem dos plugins nao validada.' }
+          $sums = Get-Content (Join-Path $source 'SHA256SUMS.txt') -Raw
+          $zipHash = (Get-FileHash $package -Algorithm SHA256).Hash.ToLowerInvariant()
+          $exeHash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          foreach ($entry in @(@{Name='OraculoX-Windows.zip';Hash=$zipHash}, @{Name='OraculoX-Installer.exe';Hash=$exeHash})) {
+            $pattern = '(?im)^\s*' + $entry.Hash + '\s+\*?' + [regex]::Escape($entry.Name) + '\s*$'
+            if ($sums -notmatch $pattern) { throw ('SHA-256 invalido: ' + $entry.Name) }
+          }
+          $extracted = Join-Path $env:RUNNER_TEMP 'oraculox-417-verified'
+          Expand-Archive -LiteralPath $package -DestinationPath $extracted -Force
+          if ((Get-FileHash (Join-Path $extracted 'OraculoX-Installer.exe') -Algorithm SHA256).Hash.ToLowerInvariant() -ne $exeHash) { throw 'Executavel do ZIP difere do artefato.' }
+          $destination = 'distribuicao/windows/4.1.7'
+          if (Test-Path $destination) { throw 'Versao 4.1.7 ja existe; nenhuma sobrescrita automatica.' }
+          $script = 'instalar-global.ps1'
+          $original = [IO.File]::ReadAllText((Join-Path $PWD $script))
+          $oldUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/main/distribuicao/windows/4.1.6/OraculoX-Windows.zip'
+          $newUrl = $oldUrl.Replace('/4.1.6/','/4.1.7/')
+          $oldZip = '4f075f73ec119176d55bad8bc1cce9016d5cf9c76b72f00417fc1ba4fb8df3a5'
+          $oldExe = '0be1fc5023158e187c5873bd6eab59ce1068a4979c4a76e93fb58256ce32e835'
+          foreach ($old in @($oldUrl,$oldZip,$oldExe)) {
+            if ([regex]::Matches($original,[regex]::Escape($old)).Count -ne 1) { throw 'Instalador mudou desde a versao 4.1.6; main preservada.' }
+          }
+          $updated = $original.Replace($oldUrl,$newUrl).Replace($oldZip,$zipHash).Replace($oldExe,$exeHash)
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseInput($updated,[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { throw 'Erro de sintaxe do instalador.' }
+          New-Item -ItemType Directory -Path $destination | Out-Null
+          Copy-Item -LiteralPath $package -Destination $destination
+          Copy-Item -LiteralPath (Join-Path $source 'SHA256SUMS.txt') -Destination $destination
+          Copy-Item -LiteralPath (Join-Path $source 'plugin-manifest.json') -Destination $destination
+          [IO.File]::WriteAllText((Join-Path $PWD $script), $updated, [Text.UTF8Encoding]::new($false))
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- $script $destination
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --cached --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git commit -m 'Publica OraculoX 4.1.7 com plugins originais verificados'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git push origin HEAD:main
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
