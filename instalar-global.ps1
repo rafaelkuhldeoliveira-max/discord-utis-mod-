@@ -1,12 +1,173 @@
-# OraculoX Windows: aviso temporario para o instalador principal.
-# Nenhum programa, driver ou plugin e baixado ou instalado por este arquivo.
+# OraculoX PC | Windows PowerShell 5.1 ou PowerShell 7 no Windows.
+# O menu do instalador permite escolher o cliente e confirmar a operacao.
 [CmdletBinding()]
 param(
     [string]$LicenseCode,
     [string]$DiscordId,
     [switch]$UpdateOnly,
-    [switch]$NoRestart,
-    [switch]$VerificarPacote
+    [switch]$NoRestart
 )
 
-throw 'A reinstalacao do OraculoX / Endcord esta temporariamente indisponivel. Nenhum programa foi instalado ou removido. O Grave DJ tem instalador separado na branch oraculox-grave-dj-windows.'
+& {
+    $ErrorActionPreference = 'Stop'
+    $ProgressPreference = 'SilentlyContinue'
+
+    $pacoteUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/01f2e7f2eee4b94696e30dcb56bc19af1ca74e16/distribuicao/windows/OraculoX-Windows.zip'
+    $shaPacote = '1a35fce0ad197789331c4fe446e1f495a26a01ea31024e65b2674c5fdd2c569a'
+    $shaInstalador = '51883140ae92d9149346acd6d44086a3f645b75f2487e7d6b37d2c946b8d39bd'
+    $nomeInstalador = 'OraculoX-Installer.exe'
+    $licenseApi = 'https://painel-acessos-site-monitoramento.vercel.app/api/licenses/validate'
+    $licenseDir = Join-Path $env:LOCALAPPDATA 'OraculoX'
+    $licenseFile = Join-Path $licenseDir 'license-device.id'
+    $discordIdPattern = '^\d{17,20}$'
+
+    function Ler-Sha256([IO.Stream]$fluxo) {
+        $algoritmo = [Security.Cryptography.SHA256]::Create()
+        try {
+            return [BitConverter]::ToString($algoritmo.ComputeHash($fluxo)).Replace('-', '')
+        } finally { $algoritmo.Dispose() }
+    }
+
+    function Get-LicenseDeviceId {
+        if (Test-Path -LiteralPath $licenseFile) {
+            $saved = (Get-Content -LiteralPath $licenseFile -Raw -ErrorAction SilentlyContinue).Trim()
+            if ($saved -match '^[0-9a-fA-F-]{36}$') { return $saved.ToLowerInvariant() }
+        }
+        New-Item -ItemType Directory -Force -Path $licenseDir | Out-Null
+        $id = [guid]::NewGuid().ToString('D')
+        Set-Content -LiteralPath $licenseFile -Value $id -Encoding ASCII -Force
+        return $id
+    }
+
+    function Test-KeepInstalledPayload($paths, $assembly) {
+        foreach ($name in @('patcher.js', 'preload.js', 'renderer.js', 'renderer.css')) {
+            $file = Join-Path $paths.Dist $name
+            if (-not [IO.File]::Exists($file) -or (Get-Item -LiteralPath $file).Length -eq 0) { return $false }
+        }
+        $stream = $assembly.GetManifestResourceStream('patcher.js')
+        if (-not $stream) { return $false }
+        $reader = New-Object IO.StreamReader($stream)
+        try { $packaged = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        $installed = [IO.File]::ReadAllText((Join-Path $paths.Dist 'patcher.js'))
+        $pattern = '(?m)^// Version:\s*(\d+(?:\.\d+){1,3})'
+        $a = [regex]::Match($installed, $pattern)
+        $b = [regex]::Match($packaged, $pattern)
+        return ($a.Success -and $b.Success -and ([version]$a.Groups[1].Value -ge [version]$b.Groups[1].Value))
+    }
+
+    function Request-License {
+        $code = $LicenseCode
+        if ([string]::IsNullOrWhiteSpace($code)) { $code = Read-Host 'Digite a chave de acesso (4 letras e 4 numeros)' }
+        $code = ([string]$code).Trim().ToLowerInvariant()
+        $letters = ([regex]::Matches($code, '[a-z]')).Count
+        $digits = ([regex]::Matches($code, '[0-9]')).Count
+        if ($code.Length -ne 8 -or $code -notmatch '^[a-z0-9]+$' -or $letters -ne 4 -or $digits -ne 4) {
+            throw 'Chave invalida: use exatamente 4 letras e 4 numeros.'
+        }
+        $discordId = $DiscordId
+        if ([string]::IsNullOrWhiteSpace($discordId)) { $discordId = Read-Host 'Digite o Discord ID vinculado a chave' }
+        $discordId = ([string]$discordId).Trim()
+        if ($discordId -notmatch $discordIdPattern) {
+            throw 'Discord ID invalido: use o ID numerico de 17 a 20 digitos.'
+        }
+        $payload = @{ code = $code; deviceId = (Get-LicenseDeviceId); discordId = $discordId } | ConvertTo-Json -Compress
+        try {
+            $answer = Invoke-RestMethod -UseBasicParsing -Method Post -Uri $licenseApi `
+                -ContentType 'application/json' -Body $payload -TimeoutSec 20 -ErrorAction Stop
+            $expires = [DateTimeOffset]::Parse([string]$answer.expiresAt)
+            if ($answer.active -ne $true -or $expires -le [DateTimeOffset]::UtcNow -or [string]::IsNullOrWhiteSpace([string]$answer.sessionToken)) {
+                throw 'A chave foi recusada ou esta vencida.'
+            }
+            Write-Host ('Chave validada; expira em ' + $expires.ToLocalTime().ToString('dd/MM/yyyy HH:mm')) -ForegroundColor Green
+        } catch {
+            $message = $_.ErrorDetails.Message
+            if ([string]::IsNullOrWhiteSpace($message)) { $message = $_.Exception.Message }
+            throw ('Falha na validacao da chave: ' + $message)
+        }
+    }
+
+    if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
+        throw 'Este instalador requer o Windows.'
+    }
+
+    Request-License
+
+    $temp = Join-Path ([IO.Path]::GetTempPath()) ('OraculoX-PC-' + [guid]::NewGuid().ToString('N'))
+    $zip = Join-Path $temp 'OraculoX-Windows.zip'
+    $exe = Join-Path $temp $nomeInstalador
+    $tlsAnterior = [Net.ServicePointManager]::SecurityProtocol
+    New-Item -Path $temp -ItemType Directory | Out-Null
+    try {
+        if ($PSVersionTable.PSEdition -eq 'Desktop') {
+            [Net.ServicePointManager]::SecurityProtocol = $tlsAnterior -bor [Net.SecurityProtocolType]::Tls12
+        }
+        Write-Host 'OraculoX PC: baixando o instalador para Windows...'
+        Invoke-WebRequest -UseBasicParsing -Uri $pacoteUrl -OutFile $zip
+        Add-Type -AssemblyName System.IO.Compression
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $arquivo = [IO.File]::OpenRead($zip)
+        try {
+            if ((Ler-Sha256 $arquivo) -ne $shaPacote) {
+                throw 'O SHA-256 do pacote difere do publicado. Download interrompido.'
+            }
+            $arquivo.Position = 0
+            $pacote = [IO.Compression.ZipArchive]::new($arquivo, [IO.Compression.ZipArchiveMode]::Read, $true)
+            try {
+                $entrada = $pacote.GetEntry($nomeInstalador)
+                if ($null -eq $entrada) { throw 'O pacote veio sem o instalador do OraculoX PC.' }
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entrada, $exe)
+            } finally { $pacote.Dispose() }
+        } finally { $arquivo.Dispose() }
+        Set-Content -LiteralPath $exe -Stream Zone.Identifier -Encoding Ascii -Value '[ZoneTransfer]', 'ZoneId=3'
+        $binario = [IO.File]::OpenRead($exe)
+        try {
+            if ((Ler-Sha256 $binario) -ne $shaInstalador) {
+                throw 'O SHA-256 do executavel difere do publicado. Abertura cancelada.'
+            }
+            if ($UpdateOnly) {
+                if ($PSVersionTable.PSEdition -eq 'Core') { throw 'A atualizacao automatica deve executar no Windows PowerShell 5.1.' }
+                Add-Type -AssemblyName System.Windows.Forms
+                Add-Type -AssemblyName PresentationFramework
+                $installerAssembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($exe))
+                $paths = [EndcordInstaller.Core.InstallerPaths]::FromEnvironment()
+                $targets = New-Object 'System.Collections.Generic.List[EndcordInstaller.Core.DiscordInstall]'
+                foreach ($target in [EndcordInstaller.Core.DiscordLocator]::FindAll($paths)) {
+                    if ($target.HasEndcord) { $targets.Add($target) }
+                }
+                if ($targets.Count -eq 0) { throw 'Nenhuma instalacao ativa do mod principal foi encontrada. Use o instalador normal uma vez.' }
+                $guard = New-Object System.Threading.Mutex($false, 'Local\EndcordInstaller')
+                $locked = $false
+                try {
+                    try { $locked = $guard.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $locked = $true }
+                    if (-not $locked) { throw 'Outro instalador esta em execucao. Feche-o antes de atualizar.' }
+                    if (Test-KeepInstalledPayload $paths $installerAssembly) {
+                        Write-Host 'Mod principal ja esta na versao publicada ou mais recente. Preservando sua build e configuracoes.' -ForegroundColor Green
+                        return
+                    }
+                    $progress = [System.Action[EndcordInstaller.Core.InstallProgressEvent]] {
+                        param($event)
+                        if ($event.LogMessage) { Write-Host ('  ' + $event.LogMessage) }
+                    }
+                    Write-Host 'Atualizando o mod principal ja instalado...'
+                    $result = [EndcordInstaller.Core.InstallationEngine]::RunInstall(
+                        $paths, $targets, $false, (-not $NoRestart), $progress, [Threading.CancellationToken]::None)
+                    if (-not $result.Success) { throw ('Falha ao atualizar o mod principal: ' + $result.FailureKind + ' ' + $result.ErrorDetail) }
+                    Write-Host 'Mod principal atualizado.' -ForegroundColor Green
+                } finally {
+                    if ($locked) { $guard.ReleaseMutex() }
+                    $guard.Dispose()
+                }
+            } else {
+                Write-Host 'OraculoX PC: SHA-256 conferido. Abrindo o menu do instalador...'
+                $processo = Start-Process -FilePath $exe -WorkingDirectory $temp -PassThru -Wait
+                if ($processo.ExitCode -ne 0) { throw "O instalador encerrou com o codigo $($processo.ExitCode)." }
+            }
+        } finally { $binario.Dispose() }
+    } finally {
+        if ($PSVersionTable.PSEdition -eq 'Desktop') { [Net.ServicePointManager]::SecurityProtocol = $tlsAnterior }
+        foreach ($item in @($exe, $zip)) {
+            if ([IO.File]::Exists($item)) { [IO.File]::Delete($item) }
+        }
+        if ([IO.Directory]::GetFileSystemEntries($temp).Length -eq 0) { [IO.Directory]::Delete($temp) }
+    }
+}
