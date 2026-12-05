@@ -39,6 +39,22 @@ param(
         return $id
     }
 
+    function Test-KeepInstalledPayload($paths, $assembly) {
+        foreach ($name in @('patcher.js', 'preload.js', 'renderer.js', 'renderer.css')) {
+            $file = Join-Path $paths.Dist $name
+            if (-not [IO.File]::Exists($file) -or (Get-Item -LiteralPath $file).Length -eq 0) { return $false }
+        }
+        $stream = $assembly.GetManifestResourceStream('patcher.js')
+        if (-not $stream) { return $false }
+        $reader = New-Object IO.StreamReader($stream)
+        try { $packaged = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        $installed = [IO.File]::ReadAllText((Join-Path $paths.Dist 'patcher.js'))
+        $pattern = '(?m)^// Version:\s*(\d+(?:\.\d+){1,3})'
+        $a = [regex]::Match($installed, $pattern)
+        $b = [regex]::Match($packaged, $pattern)
+        return ($a.Success -and $b.Success -and ([version]$a.Groups[1].Value -ge [version]$b.Groups[1].Value))
+    }
+
     function Request-License {
         $code = $LicenseCode
         if ([string]::IsNullOrWhiteSpace($code)) { $code = Read-Host 'Digite a chave de acesso (4 letras e 4 numeros)' }
@@ -112,7 +128,7 @@ param(
                 if ($PSVersionTable.PSEdition -eq 'Core') { throw 'A atualizacao automatica deve executar no Windows PowerShell 5.1.' }
                 Add-Type -AssemblyName System.Windows.Forms
                 Add-Type -AssemblyName PresentationFramework
-                [void][Reflection.Assembly]::Load([IO.File]::ReadAllBytes($exe))
+                $installerAssembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($exe))
                 $paths = [EndcordInstaller.Core.InstallerPaths]::FromEnvironment()
                 $targets = New-Object 'System.Collections.Generic.List[EndcordInstaller.Core.DiscordInstall]'
                 foreach ($target in [EndcordInstaller.Core.DiscordLocator]::FindAll($paths)) {
@@ -124,6 +140,10 @@ param(
                 try {
                     try { $locked = $guard.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $locked = $true }
                     if (-not $locked) { throw 'Outro instalador esta em execucao. Feche-o antes de atualizar.' }
+                    if (Test-KeepInstalledPayload $paths $installerAssembly) {
+                        Write-Host 'Mod principal ja esta na versao publicada ou mais recente. Preservando sua build e configuracoes.' -ForegroundColor Green
+                        return
+                    }
                     $progress = [System.Action[EndcordInstaller.Core.InstallProgressEvent]] {
                         param($event)
                         if ($event.LogMessage) { Write-Host ('  ' + $event.LogMessage) }
