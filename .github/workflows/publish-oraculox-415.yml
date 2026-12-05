@@ -1,4 +1,4 @@
-name: Publicar OraculoX 4.1.5 verificado
+name: Publicar OraculoX 4.1.6 verificado
 on:
   push:
     branches: [oraculox-415-recuperacao-plugins]
@@ -24,21 +24,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $run = gh api repos/${{ github.repository }}/actions/runs/47577685523 | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0 -or $run.conclusion -ne 'success' -or $run.head_sha -ne 'db19595ec998ade9659c90b21b068c213da7b40e') { throw 'Build de origem nao validado.' }
-          $artifacts = gh api repos/${{ github.repository }}/actions/runs/47577685523/artifacts | ConvertFrom-Json
+          $run = gh api repos/${{ github.repository }}/actions/runs/47578876377 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $run.conclusion -ne 'success' -or $run.head_sha -ne '9d346daab3a51336de9d201ba96bac4f62388958') { throw 'Build de origem nao validado.' }
+          $artifacts = gh api repos/${{ github.repository }}/actions/runs/47578876377/artifacts | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao consultar artefatos.' }
-          $artifact = @($artifacts.artifacts | Where-Object { $_.id -eq 15956652190 -and $_.name -eq 'OraculoX-4.1.5-recuperacao' -and -not $_.expired })
+          $artifact = @($artifacts.artifacts | Where-Object { $_.id -eq 15956834340 -and $_.name -eq 'OraculoX-4.1.5-recuperacao' -and -not $_.expired })
           if ($artifact.Count -ne 1) { throw 'Artefato esperado indisponivel.' }
       - uses: actions/download-artifact@v4
         with:
           name: OraculoX-4.1.5-recuperacao
-          run-id: 47577685523
+          run-id: 47578876377
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/oraculox-415
+          path: ${{ runner.temp }}/oraculox-416
       - name: Validar pacote e publicar atualizacao atomica
         run: |
-          $source = Join-Path $env:RUNNER_TEMP 'oraculox-415'
+          $source = Join-Path $env:RUNNER_TEMP 'oraculox-416'
           $package = Join-Path $source 'OraculoX-Windows.zip'
           $exe = Join-Path $source 'OraculoX-Installer.exe'
           $sums = Get-Content -LiteralPath (Join-Path $source 'SHA256SUMS.txt') -Raw
@@ -48,17 +48,17 @@ jobs:
             $pattern = '(?im)^\s*' + $entry.Hash + '\s+\*?' + [regex]::Escape($entry.Name) + '\s*$'
             if ($sums -notmatch $pattern) { throw ('SHA-256 nao confirmado: ' + $entry.Name) }
           }
-          $extracted = Join-Path $env:RUNNER_TEMP 'oraculox-415-verified'
+          $extracted = Join-Path $env:RUNNER_TEMP 'oraculox-416-verified'
           Expand-Archive -LiteralPath $package -DestinationPath $extracted -Force
           if ((Get-FileHash -LiteralPath (Join-Path $extracted 'OraculoX-Installer.exe') -Algorithm SHA256).Hash.ToLowerInvariant() -ne $exeHash) { throw 'Executavel dentro do ZIP difere do artefato.' }
-          $destination = 'distribuicao/windows/4.1.5'
-          if (Test-Path -LiteralPath $destination) { throw 'Diretorio 4.1.5 ja existe; nenhuma sobrescrita automatica.' }
+          $destination = 'distribuicao/windows/4.1.6'
+          if (Test-Path -LiteralPath $destination) { throw 'Diretorio 4.1.6 ja existe; nenhuma sobrescrita automatica.' }
           $script = 'instalar-global.ps1'
           $original = [IO.File]::ReadAllText((Join-Path $PWD $script))
-          $oldUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/151c75e677cdfbb2f8d1746921f2e962a3ab4295/distribuicao/windows/OraculoX-Windows.zip'
-          $newUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/main/distribuicao/windows/4.1.5/OraculoX-Windows.zip'
-          $oldZip = 'c2e027cec279a602166c240fd18ae9fdce9cef3307af4c2c5926e3dc905ede87'
-          $oldExe = '09b304b86ee3e4c7c944864ab92e9b9433efe8127b3aad6e1649e4bc32729156'
+          $oldUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/main/distribuicao/windows/4.1.5/OraculoX-Windows.zip'
+          $newUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/main/distribuicao/windows/4.1.6/OraculoX-Windows.zip'
+          $oldZip = '6e370d36579b5332542d2a60b104600b8635eaadbb0020a073b2913445403aaf'
+          $oldExe = '3b536ca0242f28720e815f429f65cfba9a215af1dfd649477f23a6cd66bf83ee'
           foreach ($old in @($oldUrl,$oldZip,$oldExe)) {
             if ([regex]::Matches($original,[regex]::Escape($old)).Count -ne 1) { throw 'Instalador principal mudou; publicar manualmente apos reconciliar.' }
           }
@@ -77,7 +77,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar commit.' }
           git diff --cached --check
           if ($LASTEXITCODE -ne 0) { throw 'Diff invalido.' }
-          git commit -m 'Publica OraculoX 4.1.5 e atualiza instalador global'
+          git commit -m 'Publica OraculoX 4.1.6 e atualiza instalador global'
           if ($LASTEXITCODE -ne 0) { throw 'Falha no commit.' }
           git push origin HEAD:main
           if ($LASTEXITCODE -ne 0) { throw 'Publicacao rejeitada; main foi preservada.' }
