@@ -60,19 +60,44 @@ param(
     }
 
     function Test-KeepInstalledPayload($paths, $assembly) {
-        foreach ($name in @('patcher.js', 'preload.js', 'renderer.js', 'renderer.css')) {
+        $payloadNames = @('patcher.js', 'preload.js', 'renderer.js', 'renderer.css')
+        foreach ($name in $payloadNames) {
             $file = Join-Path $paths.Dist $name
             if (-not [IO.File]::Exists($file) -or (Get-Item -LiteralPath $file).Length -eq 0) { return $false }
         }
         $stream = $assembly.GetManifestResourceStream('patcher.js')
-        if (-not $stream) { return $false }
+        if (-not $stream) { throw 'Pacote verificado sem o recurso patcher.js.' }
         $reader = New-Object IO.StreamReader($stream)
         try { $packaged = $reader.ReadToEnd() } finally { $reader.Dispose() }
         $installed = [IO.File]::ReadAllText((Join-Path $paths.Dist 'patcher.js'))
         $pattern = '(?m)^// Version:\s*(\d+(?:\.\d+){1,3})'
         $a = [regex]::Match($installed, $pattern)
         $b = [regex]::Match($packaged, $pattern)
-        return ($a.Success -and $b.Success -and ([version]$a.Groups[1].Value -ge [version]$b.Groups[1].Value))
+        if (-not $b.Success) { throw 'Pacote verificado sem identificador de versao.' }
+        if (-not $a.Success) { return $false }
+        $installedVersion = [version]$a.Groups[1].Value
+        $packagedVersion = [version]$b.Groups[1].Value
+        # Preserve newer builds; never downgrade automatically.
+        if ($installedVersion -gt $packagedVersion) { return $true }
+        if ($installedVersion -lt $packagedVersion) { return $false }
+
+        # A matching version is not proof of integrity. Verify the actual payload
+        # against the already checksum-verified installer before skipping repair.
+        foreach ($name in $payloadNames) {
+            $resource = $assembly.GetManifestResourceStream($name)
+            if (-not $resource) { throw ('Pacote verificado sem o recurso: ' + $name) }
+            try { $expectedHash = Ler-Sha256 $resource } finally { $resource.Dispose() }
+            $file = Join-Path $paths.Dist $name
+            $actualHash = Aguardar-ArquivoTemporario -Etapa ('verificar ' + $name) -Operacao {
+                $installedStream = [IO.File]::OpenRead($file)
+                try { Ler-Sha256 $installedStream } finally { $installedStream.Dispose() }
+            }
+            if ($actualHash -ne $expectedHash) {
+                Write-Host ('Arquivo da versao atual difere do pacote verificado: ' + $name + '. Reparo necessario.') -ForegroundColor Yellow
+                return $false
+            }
+        }
+        return $true
     }
 
     function Request-License {
