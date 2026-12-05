@@ -14,7 +14,7 @@ irm https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-
 
 O script confere o SHA-256 do pacote e do executável antes de abrir a janela **Instalador OraculoX**. Use a janela para escolher a instalação do Discord e confirmar a operação. O instalador também oferece reparo e desinstalação. A compilação atual não tem assinatura Authenticode.
 
-[Script do PowerShell](instalar-global.ps1) · [Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/1189d1379e9bbaf64e8495d9434ac6aa3df9c48c/distribuicao/windows) · [Fontes da versão de PC](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/588b03923147b088deba89e0b0b34f065fb4d959/endcord-pc)
+[Script do PowerShell](instalar-global.ps1) · [Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/1189d1379e9bbaf64e8495d9434ac6aa3df9c48c/distribuicao/windows)
 
 ## DiscordUtils Mod (projeto anterior)
 
