@@ -28,6 +28,26 @@ param(
         } finally { $algoritmo.Dispose() }
     }
 
+
+    function Aguardar-ArquivoTemporario([scriptblock]$Operacao, [string]$Etapa) {
+        for ($tentativa = 0; $tentativa -lt 10; $tentativa++) {
+            try { return (& $Operacao) }
+            catch {
+                $e = $_.Exception
+                while ($null -ne $e.InnerException) { $e = $e.InnerException }
+                if ($e -isnot [IO.IOException] -or (($e.HResult -band 65535) -notin @(32, 33))) { throw }
+                if ($tentativa -eq 9) { throw "O arquivo temporario permaneceu em uso durante a etapa: $Etapa. $($e.Message)" }
+                Start-Sleep -Milliseconds 350
+            }
+        }
+    }
+
+    function Limpar-ArquivoTemporario([string]$Arquivo) {
+        Aguardar-ArquivoTemporario -Etapa 'limpar arquivo' -Operacao {
+            [IO.File]::Delete($Arquivo)
+        }
+    }
+
     function Get-LicenseDeviceId {
         if (Test-Path -LiteralPath $licenseFile) {
             $saved = (Get-Content -LiteralPath $licenseFile -Raw -ErrorAction SilentlyContinue).Trim()
@@ -118,56 +138,64 @@ param(
                 [IO.Compression.ZipFileExtensions]::ExtractToFile($entrada, $exe)
             } finally { $pacote.Dispose() }
         } finally { $arquivo.Dispose() }
-        Set-Content -LiteralPath $exe -Stream Zone.Identifier -Encoding Ascii -Value '[ZoneTransfer]', 'ZoneId=3'
-        $binario = [IO.File]::OpenRead($exe)
-        try {
-            if ((Ler-Sha256 $binario) -ne $shaInstalador) {
-                throw 'O SHA-256 do executavel difere do publicado. Abertura cancelada.'
+        Aguardar-ArquivoTemporario -Etapa 'marcar arquivo baixado da internet' -Operacao {
+            Set-Content -LiteralPath $exe -Stream Zone.Identifier -Encoding Ascii -Value '[ZoneTransfer]', 'ZoneId=3'
+        }
+        $hashVerificado = Aguardar-ArquivoTemporario -Etapa 'verificar SHA-256 do executavel' -Operacao {
+            $binario = [IO.File]::OpenRead($exe)
+            try { Ler-Sha256 $binario } finally { $binario.Dispose() }
+        }
+        if ($hashVerificado -ne $shaInstalador) {
+            throw 'O SHA-256 do executavel difere do publicado. Abertura cancelada.'
+        }
+        if ($UpdateOnly) {
+            if ($PSVersionTable.PSEdition -eq 'Core') { throw 'A atualizacao automatica deve executar no Windows PowerShell 5.1.' }
+            Add-Type -AssemblyName System.Windows.Forms
+            Add-Type -AssemblyName PresentationFramework
+            $installerAssembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($exe))
+            $paths = [EndcordInstaller.Core.InstallerPaths]::FromEnvironment()
+            $targets = New-Object 'System.Collections.Generic.List[EndcordInstaller.Core.DiscordInstall]'
+            foreach ($target in [EndcordInstaller.Core.DiscordLocator]::FindAll($paths)) {
+                if ($target.HasEndcord) { $targets.Add($target) }
             }
-            if ($UpdateOnly) {
-                if ($PSVersionTable.PSEdition -eq 'Core') { throw 'A atualizacao automatica deve executar no Windows PowerShell 5.1.' }
-                Add-Type -AssemblyName System.Windows.Forms
-                Add-Type -AssemblyName PresentationFramework
-                $installerAssembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($exe))
-                $paths = [EndcordInstaller.Core.InstallerPaths]::FromEnvironment()
-                $targets = New-Object 'System.Collections.Generic.List[EndcordInstaller.Core.DiscordInstall]'
-                foreach ($target in [EndcordInstaller.Core.DiscordLocator]::FindAll($paths)) {
-                    if ($target.HasEndcord) { $targets.Add($target) }
+            if ($targets.Count -eq 0) { throw 'Nenhuma instalacao ativa do mod principal foi encontrada. Use o instalador normal uma vez.' }
+            $guard = New-Object System.Threading.Mutex($false, 'Local\EndcordInstaller')
+            $locked = $false
+            try {
+                try { $locked = $guard.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $locked = $true }
+                if (-not $locked) { throw 'Outro instalador esta em execucao. Feche-o antes de atualizar.' }
+                if (Test-KeepInstalledPayload $paths $installerAssembly) {
+                    Write-Host 'Mod principal ja esta na versao publicada ou mais recente. Preservando sua build e configuracoes.' -ForegroundColor Green
+                    return
                 }
-                if ($targets.Count -eq 0) { throw 'Nenhuma instalacao ativa do mod principal foi encontrada. Use o instalador normal uma vez.' }
-                $guard = New-Object System.Threading.Mutex($false, 'Local\EndcordInstaller')
-                $locked = $false
-                try {
-                    try { $locked = $guard.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $locked = $true }
-                    if (-not $locked) { throw 'Outro instalador esta em execucao. Feche-o antes de atualizar.' }
-                    if (Test-KeepInstalledPayload $paths $installerAssembly) {
-                        Write-Host 'Mod principal ja esta na versao publicada ou mais recente. Preservando sua build e configuracoes.' -ForegroundColor Green
-                        return
-                    }
-                    $progress = [System.Action[EndcordInstaller.Core.InstallProgressEvent]] {
-                        param($event)
-                        if ($event.LogMessage) { Write-Host ('  ' + $event.LogMessage) }
-                    }
-                    Write-Host 'Atualizando o mod principal ja instalado...'
-                    $result = [EndcordInstaller.Core.InstallationEngine]::RunInstall(
-                        $paths, $targets, $false, (-not $NoRestart), $progress, [Threading.CancellationToken]::None)
-                    if (-not $result.Success) { throw ('Falha ao atualizar o mod principal: ' + $result.FailureKind + ' ' + $result.ErrorDetail) }
-                    Write-Host 'Mod principal atualizado.' -ForegroundColor Green
-                } finally {
-                    if ($locked) { $guard.ReleaseMutex() }
-                    $guard.Dispose()
+                $progress = [System.Action[EndcordInstaller.Core.InstallProgressEvent]] {
+                    param($event)
+                    if ($event.LogMessage) { Write-Host ('  ' + $event.LogMessage) }
                 }
-            } else {
-                Write-Host 'OraculoX PC: SHA-256 conferido. Abrindo o menu do instalador...'
-                $processo = Start-Process -FilePath $exe -WorkingDirectory $temp -PassThru -Wait
-                if ($processo.ExitCode -ne 0) { throw "O instalador encerrou com o codigo $($processo.ExitCode)." }
+                Write-Host 'Atualizando o mod principal ja instalado...'
+                $result = [EndcordInstaller.Core.InstallationEngine]::RunInstall(
+                    $paths, $targets, $false, (-not $NoRestart), $progress, [Threading.CancellationToken]::None)
+                if (-not $result.Success) { throw ('Falha ao atualizar o mod principal: ' + $result.FailureKind + ' ' + $result.ErrorDetail) }
+                Write-Host 'Mod principal atualizado.' -ForegroundColor Green
+            } finally {
+                if ($locked) { $guard.ReleaseMutex() }
+                $guard.Dispose()
             }
-        } finally { $binario.Dispose() }
+        } else {
+            Write-Host 'OraculoX PC: SHA-256 conferido. Abrindo o menu do instalador...'
+            $processo = Start-Process -FilePath $exe -WorkingDirectory $temp -PassThru -Wait
+            if ($processo.ExitCode -ne 0) { throw "O instalador encerrou com o codigo $($processo.ExitCode)." }
+        }
     } finally {
         if ($PSVersionTable.PSEdition -eq 'Desktop') { [Net.ServicePointManager]::SecurityProtocol = $tlsAnterior }
         foreach ($item in @($exe, $zip)) {
-            if ([IO.File]::Exists($item)) { [IO.File]::Delete($item) }
+            try { Limpar-ArquivoTemporario $item }
+            catch { try { Write-Warning -WarningAction Continue ('Nao foi possivel limpar o arquivo temporario: ' + $item) } catch {} }
         }
-        if ([IO.Directory]::GetFileSystemEntries($temp).Length -eq 0) { [IO.Directory]::Delete($temp) }
+        try {
+            if ([IO.Directory]::Exists($temp) -and [IO.Directory]::GetFileSystemEntries($temp).Length -eq 0) {
+                [IO.Directory]::Delete($temp, $false)
+            }
+        } catch { try { Write-Warning -WarningAction Continue ('Nao foi possivel limpar a pasta temporaria: ' + $temp) } catch {} }
     }
 }
