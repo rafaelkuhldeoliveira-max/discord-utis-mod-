@@ -1,7 +1,12 @@
 # OraculoX PC | Windows PowerShell 5.1 ou PowerShell 7 no Windows.
 # O menu do instalador permite escolher o cliente e confirmar a operacao.
 [CmdletBinding()]
-param()
+param(
+    [string]$LicenseCode,
+    [string]$DiscordId,
+    [switch]$UpdateOnly,
+    [switch]$NoRestart
+)
 
 & {
     $ErrorActionPreference = 'Stop'
@@ -35,13 +40,17 @@ param()
     }
 
     function Request-License {
-        $code = (Read-Host 'Digite a chave de acesso (4 letras e 4 numeros)').Trim().ToLowerInvariant()
+        $code = $LicenseCode
+        if ([string]::IsNullOrWhiteSpace($code)) { $code = Read-Host 'Digite a chave de acesso (4 letras e 4 numeros)' }
+        $code = ([string]$code).Trim().ToLowerInvariant()
         $letters = ([regex]::Matches($code, '[a-z]')).Count
         $digits = ([regex]::Matches($code, '[0-9]')).Count
         if ($code.Length -ne 8 -or $code -notmatch '^[a-z0-9]+$' -or $letters -ne 4 -or $digits -ne 4) {
             throw 'Chave invalida: use exatamente 4 letras e 4 numeros.'
         }
-        $discordId = (Read-Host 'Digite o Discord ID vinculado a chave').Trim()
+        $discordId = $DiscordId
+        if ([string]::IsNullOrWhiteSpace($discordId)) { $discordId = Read-Host 'Digite o Discord ID vinculado a chave' }
+        $discordId = ([string]$discordId).Trim()
         if ($discordId -notmatch $discordIdPattern) {
             throw 'Discord ID invalido: use o ID numerico de 17 a 20 digitos.'
         }
@@ -99,9 +108,40 @@ param()
             if ((Ler-Sha256 $binario) -ne $shaInstalador) {
                 throw 'O SHA-256 do executavel difere do publicado. Abertura cancelada.'
             }
-            Write-Host 'OraculoX PC: SHA-256 conferido. Abrindo o menu do instalador...'
-            $processo = Start-Process -FilePath $exe -WorkingDirectory $temp -PassThru -Wait
-            if ($processo.ExitCode -ne 0) { throw "O instalador encerrou com o codigo $($processo.ExitCode)." }
+            if ($UpdateOnly) {
+                if ($PSVersionTable.PSEdition -eq 'Core') { throw 'A atualizacao automatica deve executar no Windows PowerShell 5.1.' }
+                Add-Type -AssemblyName System.Windows.Forms
+                Add-Type -AssemblyName PresentationFramework
+                [void][Reflection.Assembly]::Load([IO.File]::ReadAllBytes($exe))
+                $paths = [EndcordInstaller.Core.InstallerPaths]::FromEnvironment()
+                $targets = New-Object 'System.Collections.Generic.List[EndcordInstaller.Core.DiscordInstall]'
+                foreach ($target in [EndcordInstaller.Core.DiscordLocator]::FindAll($paths)) {
+                    if ($target.HasEndcord) { $targets.Add($target) }
+                }
+                if ($targets.Count -eq 0) { throw 'Nenhuma instalacao ativa do mod principal foi encontrada. Use o instalador normal uma vez.' }
+                $guard = New-Object System.Threading.Mutex($false, 'Local\EndcordInstaller')
+                $locked = $false
+                try {
+                    try { $locked = $guard.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $locked = $true }
+                    if (-not $locked) { throw 'Outro instalador esta em execucao. Feche-o antes de atualizar.' }
+                    $progress = [System.Action[EndcordInstaller.Core.InstallProgressEvent]] {
+                        param($event)
+                        if ($event.LogMessage) { Write-Host ('  ' + $event.LogMessage) }
+                    }
+                    Write-Host 'Atualizando o mod principal ja instalado...'
+                    $result = [EndcordInstaller.Core.InstallationEngine]::RunInstall(
+                        $paths, $targets, $false, (-not $NoRestart), $progress, [Threading.CancellationToken]::None)
+                    if (-not $result.Success) { throw ('Falha ao atualizar o mod principal: ' + $result.FailureKind + ' ' + $result.ErrorDetail) }
+                    Write-Host 'Mod principal atualizado.' -ForegroundColor Green
+                } finally {
+                    if ($locked) { $guard.ReleaseMutex() }
+                    $guard.Dispose()
+                }
+            } else {
+                Write-Host 'OraculoX PC: SHA-256 conferido. Abrindo o menu do instalador...'
+                $processo = Start-Process -FilePath $exe -WorkingDirectory $temp -PassThru -Wait
+                if ($processo.ExitCode -ne 0) { throw "O instalador encerrou com o codigo $($processo.ExitCode)." }
+            }
         } finally { $binario.Dispose() }
     } finally {
         if ($PSVersionTable.PSEdition -eq 'Desktop') { [Net.ServicePointManager]::SecurityProtocol = $tlsAnterior }
