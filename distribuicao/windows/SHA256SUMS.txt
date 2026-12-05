@@ -1,0 +1,3 @@
+fbb30a24b008acfca0c37e61704968ab817d4bc810e6e8b8f211b907d3978c8c  OraculoX-Windows.zip
+d72d65b79c47a4b2c4bbce9b3bc25b4d69b7d380f214f58e1e7844eb2afb55d1  OraculoX-Fonte-Classica-4.1.4.zip
+f9fc90d6f85d34cde716ae372562fae6bdc62ed6f8b68a7e37f98aad51bd5d48  OraculoX-Installer.exe
