@@ -12,9 +12,9 @@ param(
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
 
-    $pacoteUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/main/distribuicao/windows/4.1.5/OraculoX-Windows.zip'
-    $shaPacote = '6e370d36579b5332542d2a60b104600b8635eaadbb0020a073b2913445403aaf'
-    $shaInstalador = '3b536ca0242f28720e815f429f65cfba9a215af1dfd649477f23a6cd66bf83ee'
+    $pacoteUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/main/distribuicao/windows/4.1.6/OraculoX-Windows.zip'
+    $shaPacote = '4f075f73ec119176d55bad8bc1cce9016d5cf9c76b72f00417fc1ba4fb8df3a5'
+    $shaInstalador = '0be1fc5023158e187c5873bd6eab59ce1068a4979c4a76e93fb58256ce32e835'
     $nomeInstalador = 'OraculoX-Installer.exe'
     $licenseApi = 'https://painel-acessos-site-monitoramento.vercel.app/api/licenses/validate'
     $licenseDir = Join-Path $env:LOCALAPPDATA 'OraculoX'
