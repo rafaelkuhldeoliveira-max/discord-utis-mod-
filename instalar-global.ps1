@@ -41,7 +41,7 @@ param()
         }
         $payload = @{ code = $code; deviceId = (Get-LicenseDeviceId) } | ConvertTo-Json -Compress
         try {
-            $answer = Invoke-RestMethod -UseBasicParsing -Method Post -Uri $licenseApi ``
+            $answer = Invoke-RestMethod -UseBasicParsing -Method Post -Uri $licenseApi `
                 -ContentType 'application/json' -Body $payload -TimeoutSec 20 -ErrorAction Stop
             $expires = [DateTimeOffset]::Parse([string]$answer.expiresAt)
             if ($answer.active -ne $true -or $expires -le [DateTimeOffset]::UtcNow -or [string]::IsNullOrWhiteSpace([string]$answer.sessionToken)) {
