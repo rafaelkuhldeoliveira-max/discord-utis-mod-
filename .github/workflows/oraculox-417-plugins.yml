@@ -58,11 +58,22 @@ jobs:
           directories = sorted(p.name for p in src.iterdir() if p.is_dir())
           assert len(directories) == 484, f"Unexpected folder count: {len(directories)}"
           before = manifest(root, True)
+          # Retain the OraculoX-owned local voice integration required by the existing settings UI.
+          custom_name = "oraculoxVoice.desktop"
+          custom = dst / custom_name
+          backup = Path("oraculox-custom-plugin-backup")
+          assert (custom / "native.ts").is_file(), "Missing original local voice bridge"
+          assert not (src / custom_name).exists(), "Unexpected upstream name collision"
+          custom_expected = manifest(custom)
+          shutil.copytree(custom, backup)
           shutil.rmtree(dst)
           shutil.copytree(src, dst)
           assert manifest(dst) == expected, "Plugin copy differs from upstream"
+          shutil.copytree(backup, dst / custom_name)
+          assert manifest(dst / custom_name) == custom_expected, "Custom plugin content changed"
+          assert {k:v for k,v in manifest(dst).items() if not k.startswith(custom_name + "/")} == expected
           assert manifest(root, True) == before, "Non-plugin content changed"
-          report = {"upstream_commit": "ca350b148a2f7900575b479895edda10a814d9a3", "baseline_commit": "9d346daab3a51336de9d201ba96bac4f62388958", "plugin_folders": len(directories), "plugin_files": len(expected), "folders": directories, "unchanged_non_plugin_files": len(before)}
+          report = {"upstream_commit": "ca350b148a2f7900575b479895edda10a814d9a3", "baseline_commit": "9d346daab3a51336de9d201ba96bac4f62388958", "plugin_folders": len(directories), "plugin_files": len(expected), "folders": directories, "preserved_custom_plugins": [custom_name], "custom_plugin_files": len(custom_expected), "unchanged_non_plugin_files": len(before)}
           Path("plugin-manifest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
           print(json.dumps({k:v for k,v in report.items() if k != "folders"}))
           # Only release version metadata changes outside the plugin directory.
