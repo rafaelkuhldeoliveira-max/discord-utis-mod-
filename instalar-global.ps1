@@ -14,7 +14,6 @@ param()
     $licenseApi = 'https://painel-acessos-site-monitoramento.vercel.app/api/licenses/validate'
     $licenseDir = Join-Path $env:LOCALAPPDATA 'OraculoX'
     $licenseFile = Join-Path $licenseDir 'license-device.id'
-    $licensePattern = '^(?=(?:\D*\d){4}\D*$)(?=(?:[^a-z]*[a-z]){4}[^a-z]*$)[a-z0-9]{8}$'
 
     function Ler-Sha256([IO.Stream]$fluxo) {
         $algoritmo = [Security.Cryptography.SHA256]::Create()
@@ -36,7 +35,9 @@ param()
 
     function Request-License {
         $code = (Read-Host 'Digite a chave de acesso (4 letras e 4 numeros)').Trim().ToLowerInvariant()
-        if ($code -notmatch $licensePattern) {
+        $letters = ([regex]::Matches($code, '[a-z]')).Count
+        $digits = ([regex]::Matches($code, '[0-9]')).Count
+        if ($code.Length -ne 8 -or $code -notmatch '^[a-z0-9]+$' -or $letters -ne 4 -or $digits -ne 4) {
             throw 'Chave invalida: use exatamente 4 letras e 4 numeros.'
         }
         $payload = @{ code = $code; deviceId = (Get-LicenseDeviceId) } | ConvertTo-Json -Compress
@@ -70,10 +71,8 @@ param()
         if ($PSVersionTable.PSEdition -eq 'Desktop') {
             [Net.ServicePointManager]::SecurityProtocol = $tlsAnterior -bor [Net.SecurityProtocolType]::Tls12
         }
-
         Write-Host 'OraculoX PC: baixando o instalador para Windows...'
         Invoke-WebRequest -UseBasicParsing -Uri $pacoteUrl -OutFile $zip
-
         Add-Type -AssemblyName System.IO.Compression
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $arquivo = [IO.File]::OpenRead($zip)
@@ -89,7 +88,6 @@ param()
                 [IO.Compression.ZipFileExtensions]::ExtractToFile($entrada, $exe)
             } finally { $pacote.Dispose() }
         } finally { $arquivo.Dispose() }
-
         Set-Content -LiteralPath $exe -Stream Zone.Identifier -Encoding Ascii -Value '[ZoneTransfer]', 'ZoneId=3'
         $binario = [IO.File]::OpenRead($exe)
         try {
