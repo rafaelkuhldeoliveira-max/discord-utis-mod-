@@ -38,6 +38,33 @@ def prepare(out):
         'const CHUNKED_RENDERER = !watch && !IS_REPORTER && !process.env.ENDCORD_NO_PLUGIN_CHUNKS;',
         '// Compatibility build: keep plugin modules in the renderer, avoiding stale lazy chunks.\n'
         'const CHUNKED_RENDERER = !watch && !IS_REPORTER && process.env.ENDCORD_ENABLE_PLUGIN_CHUNKS === "1" && !process.env.ENDCORD_NO_PLUGIN_CHUNKS;')
+    # Restore the former local-only voice simulation inside the packaged voice tab.
+    # Never modify real voice state, media capture, or shared presence.
+    voice_tab = "src/components/settings/tabs/voice/index.tsx"
+    replace(out, voice_tab, 'import { getVoiceInstallation } from "./voiceBridge";',
+        'import { getVoiceInstallation } from "./voiceBridge";\nimport LocalVoicePreview from "./localVoicePreview";')
+    replace(out, voice_tab, '            <section className="ox-voice-card"><h2>Voicemeeter</h2>',
+        '            <LocalVoicePreview key={userId ?? "signed-out"} />\n            <section className="ox-voice-card"><h2>Voicemeeter</h2>')
+    (out / "src/components/settings/tabs/voice/localVoicePreview.tsx").write_text("""/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { useState } from "@webpack/common";
+
+export default function LocalVoicePreview() {
+    const [fakeMute, setFakeMute] = useState(false);
+    const [fakeVoice, setFakeVoice] = useState(false);
+    return <section className="ox-voice-card">
+        <h2>Simulacao de voz local</h2>
+        <p>Previa visual privada. Nao altera o microfone, a escuta ou o estado de voz no Discord.</p>
+        <div className="ox-voice-inline">
+            <button type="button" className="ox-voice-reset" aria-pressed={fakeMute}
+                onClick={() => setFakeMute(value => !value)}>Fake Mute: {fakeMute ? "Ativo" : "Inativo"}</button>
+            <button type="button" className="ox-voice-button" aria-pressed={fakeVoice}
+                onClick={() => setFakeVoice(value => !value)}>Fake Voice: {fakeVoice ? "Ativo" : "Inativo"}</button>
+        </div>
+        <p role="status">Previa local: microfone {fakeMute || fakeVoice ? "silenciado" : "ativo"}; audio {fakeVoice ? "silenciado" : "ativo"}.</p>
+        <button type="button" className="ox-voice-reset" onClick={() => { setFakeMute(false); setFakeVoice(false); }}>Limpar simulacao</button>
+    </section>;
+}
+""", encoding="utf-8")
     # Use the existing character everywhere the shared installer branding is loaded.
     replace(out, "installer/UI/InstallerWindow.cs", """            var mark = new DrawingVisual();
             var pen = new Pen(Ink.Frozen(Color.FromRgb(0xFF, 0x54, 0x70)), 11);
@@ -75,9 +102,9 @@ def prepare(out):
         "    ('/win32manifest:' + (Join-Path $root 'installer/app.manifest')),\n"
         "    ('/win32icon:' + (Join-Path $root 'assets/app_icon.ico')),\n"
         "    ('/resource:' + (Join-Path $root 'src/components/assets/oraculox-character.png') + ',oraculox-character.png'),")
-    replace(out, "package.json", '"version": "4.1.4"', '"version": "4.1.5"')
+    replace(out, "package.json", '"version": "4.1.4"', '"version": "4.1.6"')
     gui = out / "installer/InstallerGUI.cs"
-    gui.write_text(gui.read_text(encoding="utf-8").replace("4.1.4.0", "4.1.5.0"), encoding="utf-8")
+    gui.write_text(gui.read_text(encoding="utf-8").replace("4.1.4.0", "4.1.6.0"), encoding="utf-8")
     # The app header already uses this portrait through EndcordMark/EndcordLogoIcon.
     icons = (out / "src/components/EndcordIcons.tsx").read_text(encoding="utf-8")
     assert "oraculox-character.png?base64" in icons and "EndcordLogoIcon = OraculoXMark" in icons
