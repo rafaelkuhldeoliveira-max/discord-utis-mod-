@@ -1,0 +1,69 @@
+name: OraculoX 4.1.5 - recuperacao
+on:
+  push:
+    branches: [oraculox-415-recuperacao-plugins]
+    paths:
+      - scripts/recover_oraculox.py
+      - .github/workflows/oraculox-415-recovery.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Preparar fonte e icones
+        run: |
+          python -m pip install Pillow
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/recover_oraculox.py --out recovery-source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Instalar dependencias
+        working-directory: recovery-source
+        run: |
+          npm install -g pnpm@11.9.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm install --frozen-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compilar e verificar renderer completo
+        working-directory: recovery-source
+        run: |
+          $env:ENDCORD_NO_PLUGIN_CHUNKS = '1'
+          pnpm exec tsc --noEmit --pretty false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --require=./scripts/suppressExperimentalWarnings.js scripts/build/build.mjs --standalone --disable-updater
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in @('patcher.js', 'preload.js', 'renderer.js')) {
+            node --check (Join-Path 'dist' $file)
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if (Test-Path test/ui.mjs) {
+            node test/ui.mjs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Compilar instalador e executar self-test
+        working-directory: recovery-source
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/buildOraculoXInstaller.ps1 -OutputDirectory "${{ github.workspace }}\recovery-output"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $output = "${{ github.workspace }}\recovery-output"
+          $package = Join-Path $output 'OraculoX-Windows.zip'
+          Compress-Archive -LiteralPath (Join-Path $output 'OraculoX-Installer.exe') -DestinationPath $package -Force
+          $hash = (Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash.ToLowerInvariant()
+          Add-Content -LiteralPath (Join-Path $output 'SHA256SUMS.txt') -Value "$hash  OraculoX-Windows.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OraculoX-4.1.5-recuperacao
+          path: recovery-output/
+          if-no-files-found: error
