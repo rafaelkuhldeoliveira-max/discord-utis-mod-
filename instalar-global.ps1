@@ -1,33 +1,16 @@
-# OraculoX PC | Windows PowerShell 5.1 ou PowerShell 7 no Windows.
-# O menu do instalador permite escolher o cliente e confirmar a operacao.
+# OraculoX Windows | Grave DJ para VoiceMeeter Standard x64.
+# Nao modifica o Discord nem instala plugins.
 [CmdletBinding()]
-param(
-    [string]$LicenseCode,
-    [string]$DiscordId,
-    [switch]$UpdateOnly,
-    [switch]$NoRestart
-)
-
+param([string]$LicenseCode,[string]$DiscordId,[switch]$UpdateOnly,[switch]$NoRestart,[switch]$VerificarPacote)
 & {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
-
-    $pacoteUrl = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/1189d1379e9bbaf64e8495d9434ac6aa3df9c48c/distribuicao/windows/OraculoX-Windows.zip'
-    $shaPacote = 'f149ba8d6f4248c5ab78a751257cc6efe4ee9a11404a64c2fcb2a825a278674c'
-    $shaInstalador = '72aefdf6cce7bb2754b6525c3514dc7c7671e902c75502807023abdcd5ccabe7'
-    $nomeInstalador = 'OraculoX-Installer.exe'
+    $url = 'https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/3c9fcc0ccbd15878327dd32ab9d32d9cb8447838/distribuicao/windows/grave-dj/OraculoX-GraveDJ.exe.base64'
+    $sha = '5394886abec120df6f592458def89734c8471e207087e76d3d7aa39add5f6c34'
     $licenseApi = 'https://painel-acessos-site-monitoramento.vercel.app/api/licenses/validate'
     $licenseDir = Join-Path $env:LOCALAPPDATA 'OraculoX'
     $licenseFile = Join-Path $licenseDir 'license-device.id'
     $discordIdPattern = '^\d{17,20}$'
-
-    function Ler-Sha256([IO.Stream]$fluxo) {
-        $algoritmo = [Security.Cryptography.SHA256]::Create()
-        try {
-            return [BitConverter]::ToString($algoritmo.ComputeHash($fluxo)).Replace('-', '')
-        } finally { $algoritmo.Dispose() }
-    }
-
     function Get-LicenseDeviceId {
         if (Test-Path -LiteralPath $licenseFile) {
             $saved = (Get-Content -LiteralPath $licenseFile -Raw -ErrorAction SilentlyContinue).Trim()
@@ -37,22 +20,6 @@ param(
         $id = [guid]::NewGuid().ToString('D')
         Set-Content -LiteralPath $licenseFile -Value $id -Encoding ASCII -Force
         return $id
-    }
-
-    function Test-KeepInstalledPayload($paths, $assembly) {
-        foreach ($name in @('patcher.js', 'preload.js', 'renderer.js', 'renderer.css')) {
-            $file = Join-Path $paths.Dist $name
-            if (-not [IO.File]::Exists($file) -or (Get-Item -LiteralPath $file).Length -eq 0) { return $false }
-        }
-        $stream = $assembly.GetManifestResourceStream('patcher.js')
-        if (-not $stream) { return $false }
-        $reader = New-Object IO.StreamReader($stream)
-        try { $packaged = $reader.ReadToEnd() } finally { $reader.Dispose() }
-        $installed = [IO.File]::ReadAllText((Join-Path $paths.Dist 'patcher.js'))
-        $pattern = '(?m)^// Version:\s*(\d+(?:\.\d+){1,3})'
-        $a = [regex]::Match($installed, $pattern)
-        $b = [regex]::Match($packaged, $pattern)
-        return ($a.Success -and $b.Success -and ([version]$a.Groups[1].Value -ge [version]$b.Groups[1].Value))
     }
 
     function Request-License {
@@ -86,88 +53,63 @@ param(
         }
     }
 
-    if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
-        throw 'Este instalador requer o Windows.'
+
+    function Confirmar-Hash([string]$Arquivo) {
+        if ((Get-FileHash -Algorithm SHA256 -LiteralPath $Arquivo).Hash -ne $sha) {
+            throw 'SHA-256 nao confere. Nenhum programa foi executado.'
+        }
     }
-
-    Request-License
-
-    $temp = Join-Path ([IO.Path]::GetTempPath()) ('OraculoX-PC-' + [guid]::NewGuid().ToString('N'))
-    $zip = Join-Path $temp 'OraculoX-Windows.zip'
-    $exe = Join-Path $temp $nomeInstalador
-    $tlsAnterior = [Net.ServicePointManager]::SecurityProtocol
-    New-Item -Path $temp -ItemType Directory | Out-Null
+    if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT -or -not [Environment]::Is64BitOperatingSystem) {
+        throw 'Este instalador requer Windows x64.'
+    }
+    if ($UpdateOnly) {
+        throw 'O Grave DJ nao atualiza nem remove o mod antigo. Abra este instalador sem -UpdateOnly.'
+    }
+    if (-not $VerificarPacote) {
+        Add-Type -AssemblyName System.Windows.Forms
+        $opcao = [Windows.Forms.MessageBox]::Show(
+            'Instalar o painel Grave DJ para VoiceMeeter Standard? O Discord e os mods existentes nao serao modificados. Use a chave e o ID ja vinculados ao OraculoX.',
+            'OraculoX | Grave DJ', 'YesNo', 'Question')
+        if ($opcao -ne 'Yes') { return }
+        Request-License
+    }
+    $temp = Join-Path ([IO.Path]::GetTempPath()) ('OraculoX-GraveDJ-' + [guid]::NewGuid().ToString('N'))
+    [IO.Directory]::CreateDirectory($temp) | Out-Null
+    $exe = Join-Path $temp 'OraculoX-GraveDJ.exe'
+    $report = Join-Path $temp 'teste.txt'
+    $tls = [Net.ServicePointManager]::SecurityProtocol
     try {
         if ($PSVersionTable.PSEdition -eq 'Desktop') {
-            [Net.ServicePointManager]::SecurityProtocol = $tlsAnterior -bor [Net.SecurityProtocolType]::Tls12
+            [Net.ServicePointManager]::SecurityProtocol = $tls -bor [Net.SecurityProtocolType]::Tls12
         }
-        Write-Host 'OraculoX PC: baixando o instalador para Windows...'
-        Invoke-WebRequest -UseBasicParsing -Uri $pacoteUrl -OutFile $zip
-        Add-Type -AssemblyName System.IO.Compression
-        Add-Type -AssemblyName System.IO.Compression.FileSystem
-        $arquivo = [IO.File]::OpenRead($zip)
-        try {
-            if ((Ler-Sha256 $arquivo) -ne $shaPacote) {
-                throw 'O SHA-256 do pacote difere do publicado. Download interrompido.'
-            }
-            $arquivo.Position = 0
-            $pacote = [IO.Compression.ZipArchive]::new($arquivo, [IO.Compression.ZipArchiveMode]::Read, $true)
-            try {
-                $entrada = $pacote.GetEntry($nomeInstalador)
-                if ($null -eq $entrada) { throw 'O pacote veio sem o instalador do OraculoX PC.' }
-                [IO.Compression.ZipFileExtensions]::ExtractToFile($entrada, $exe)
-            } finally { $pacote.Dispose() }
-        } finally { $arquivo.Dispose() }
-        Set-Content -LiteralPath $exe -Stream Zone.Identifier -Encoding Ascii -Value '[ZoneTransfer]', 'ZoneId=3'
-        $binario = [IO.File]::OpenRead($exe)
-        try {
-            if ((Ler-Sha256 $binario) -ne $shaInstalador) {
-                throw 'O SHA-256 do executavel difere do publicado. Abertura cancelada.'
-            }
-            if ($UpdateOnly) {
-                if ($PSVersionTable.PSEdition -eq 'Core') { throw 'A atualizacao automatica deve executar no Windows PowerShell 5.1.' }
-                Add-Type -AssemblyName System.Windows.Forms
-                Add-Type -AssemblyName PresentationFramework
-                $installerAssembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($exe))
-                $paths = [EndcordInstaller.Core.InstallerPaths]::FromEnvironment()
-                $targets = New-Object 'System.Collections.Generic.List[EndcordInstaller.Core.DiscordInstall]'
-                foreach ($target in [EndcordInstaller.Core.DiscordLocator]::FindAll($paths)) {
-                    if ($target.HasEndcord) { $targets.Add($target) }
-                }
-                if ($targets.Count -eq 0) { throw 'Nenhuma instalacao ativa do mod principal foi encontrada. Use o instalador normal uma vez.' }
-                $guard = New-Object System.Threading.Mutex($false, 'Local\EndcordInstaller')
-                $locked = $false
-                try {
-                    try { $locked = $guard.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $locked = $true }
-                    if (-not $locked) { throw 'Outro instalador esta em execucao. Feche-o antes de atualizar.' }
-                    if (Test-KeepInstalledPayload $paths $installerAssembly) {
-                        Write-Host 'Mod principal ja esta na versao publicada ou mais recente. Preservando sua build e configuracoes.' -ForegroundColor Green
-                        return
-                    }
-                    $progress = [System.Action[EndcordInstaller.Core.InstallProgressEvent]] {
-                        param($event)
-                        if ($event.LogMessage) { Write-Host ('  ' + $event.LogMessage) }
-                    }
-                    Write-Host 'Atualizando o mod principal ja instalado...'
-                    $result = [EndcordInstaller.Core.InstallationEngine]::RunInstall(
-                        $paths, $targets, $false, (-not $NoRestart), $progress, [Threading.CancellationToken]::None)
-                    if (-not $result.Success) { throw ('Falha ao atualizar o mod principal: ' + $result.FailureKind + ' ' + $result.ErrorDetail) }
-                    Write-Host 'Mod principal atualizado.' -ForegroundColor Green
-                } finally {
-                    if ($locked) { $guard.ReleaseMutex() }
-                    $guard.Dispose()
-                }
-            } else {
-                Write-Host 'OraculoX PC: SHA-256 conferido. Abrindo o menu do instalador...'
-                $processo = Start-Process -FilePath $exe -WorkingDirectory $temp -PassThru -Wait
-                if ($processo.ExitCode -ne 0) { throw "O instalador encerrou com o codigo $($processo.ExitCode)." }
-            }
-        } finally { $binario.Dispose() }
+        $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 30
+        if ($response.Content.Length -gt 100000) { throw 'Pacote maior que o esperado.' }
+        [IO.File]::WriteAllBytes($exe, [Convert]::FromBase64String([string]$response.Content))
+        Confirmar-Hash $exe
+        if ($VerificarPacote) {
+            $proc = Start-Process -FilePath $exe -ArgumentList @('--self-test', ('"' + $report + '"')) -WindowStyle Hidden -Wait -PassThru
+            if ($proc.ExitCode -ne 0) { throw 'Falha na verificacao do painel.' }
+            Get-Content -LiteralPath $report -Encoding UTF8
+            return
+        }
+        $dest = Join-Path $env:LOCALAPPDATA ('OraculoX-GraveDJ\' + $sha.Substring(0,12))
+        [IO.Directory]::CreateDirectory($dest) | Out-Null
+        $installed = Join-Path $dest 'OraculoX-GraveDJ.exe'
+        if (-not [IO.File]::Exists($installed)) { [IO.File]::Copy($exe, $installed, $false) }
+        Confirmar-Hash $installed
+        Set-Content -LiteralPath $installed -Stream Zone.Identifier -Encoding Ascii -Value '[ZoneTransfer]', 'ZoneId=3'
+        $programas = [Environment]::GetFolderPath([Environment+SpecialFolder]::Programs)
+        $shell = New-Object -ComObject WScript.Shell
+        $atalho = $shell.CreateShortcut((Join-Path $programas 'OraculoX Grave DJ.lnk'))
+        $atalho.TargetPath = $installed
+        $atalho.WorkingDirectory = $dest
+        $atalho.Description = 'Painel de grave do VoiceMeeter Standard'
+        $atalho.Save()
+        Write-Host 'Grave DJ instalado. Abra OraculoX Grave DJ no menu Iniciar.' -ForegroundColor Green
+        if (-not $NoRestart) { Start-Process -FilePath $installed -WorkingDirectory $dest }
     } finally {
-        if ($PSVersionTable.PSEdition -eq 'Desktop') { [Net.ServicePointManager]::SecurityProtocol = $tlsAnterior }
-        foreach ($item in @($exe, $zip)) {
-            if ([IO.File]::Exists($item)) { [IO.File]::Delete($item) }
-        }
+        if ($PSVersionTable.PSEdition -eq 'Desktop') { [Net.ServicePointManager]::SecurityProtocol = $tls }
+        foreach ($file in @($exe, $report)) { if ([IO.File]::Exists($file)) { [IO.File]::Delete($file) } }
         if ([IO.Directory]::GetFileSystemEntries($temp).Length -eq 0) { [IO.Directory]::Delete($temp) }
     }
 }
