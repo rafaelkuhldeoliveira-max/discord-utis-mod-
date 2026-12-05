@@ -14,6 +14,7 @@ param()
     $licenseApi = 'https://painel-acessos-site-monitoramento.vercel.app/api/licenses/validate'
     $licenseDir = Join-Path $env:LOCALAPPDATA 'OraculoX'
     $licenseFile = Join-Path $licenseDir 'license-device.id'
+    $discordIdPattern = '^\d{17,20}$'
 
     function Ler-Sha256([IO.Stream]$fluxo) {
         $algoritmo = [Security.Cryptography.SHA256]::Create()
@@ -40,7 +41,11 @@ param()
         if ($code.Length -ne 8 -or $code -notmatch '^[a-z0-9]+$' -or $letters -ne 4 -or $digits -ne 4) {
             throw 'Chave invalida: use exatamente 4 letras e 4 numeros.'
         }
-        $payload = @{ code = $code; deviceId = (Get-LicenseDeviceId) } | ConvertTo-Json -Compress
+        $discordId = (Read-Host 'Digite o Discord ID vinculado a chave').Trim()
+        if ($discordId -notmatch $discordIdPattern) {
+            throw 'Discord ID invalido: use o ID numerico de 17 a 20 digitos.'
+        }
+        $payload = @{ code = $code; deviceId = (Get-LicenseDeviceId); discordId = $discordId } | ConvertTo-Json -Compress
         try {
             $answer = Invoke-RestMethod -UseBasicParsing -Method Post -Uri $licenseApi `
                 -ContentType 'application/json' -Body $payload -TimeoutSec 20 -ErrorAction Stop
