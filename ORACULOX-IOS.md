@@ -24,3 +24,7 @@ A integração de licenças do Oráculo X para iOS, as funcionalidades exclusiva
 O workflow .github/workflows/oraculox-ios.yml usa a revisão fixa acima e o overlay ios-mobile/prepare.py. Ele publica os arquivos de preview somente se os jobs de bundle, loader nativo e simulador terminarem com sucesso.
 
 Base e documentação: https://github.com/Endcord/endcord-mobile/tree/next
+
+## Instalação via GBox
+
+Veja [o guia e o empacotador](ios-mobile/GBOX.md). A preparação de um IPA exige uma base autorizada; a assinatura é realizada no GBox com certificado válido.
