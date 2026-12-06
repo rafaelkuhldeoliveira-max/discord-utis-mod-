@@ -1,0 +1,25 @@
+name: OraculoX IPA para GBox (base Endcord)
+on:
+  push:
+    branches: [oraculox-ios]
+    paths: ['ios-distribution/**', '.github/workflows/oraculox-gbox-endcord.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar IPA a partir do Endcord 1.0.8 publicado
+        run: bash -n ios-distribution/repackage-endcord.sh && bash ios-distribution/repackage-endcord.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OraculoX-GBox-IPA
+          path: output-gbox/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
