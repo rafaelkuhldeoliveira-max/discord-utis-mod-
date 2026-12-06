@@ -106,7 +106,13 @@ jobs:
             node --check (Join-Path 'dist' $file)
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          if (-not (Test-Path test/ui.mjs)) { throw 'Teste de interface ausente.' }
+          # The archived fork excludes tests; restore the pinned upstream test only in the CI workspace.
+          $uiTest = Join-Path $env:GITHUB_WORKSPACE 'upstream/test/ui.mjs'
+          if (-not (Test-Path -LiteralPath $uiTest)) { throw 'Teste de interface upstream ausente.' }
+          if (-not (Test-Path test/ui.mjs)) {
+            New-Item -ItemType Directory -Path test -Force | Out-Null
+            Copy-Item -LiteralPath $uiTest -Destination test/ui.mjs
+          }
           node test/ui.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compilar instalador e gerar pacote verificado
