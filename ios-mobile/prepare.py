@@ -65,6 +65,29 @@ def main():
                     <TableRow label="Licença Oráculo X" subLabel="Integração iOS ainda não validada." />
                 </TableRowGroup>
                 <Updates />''')
+    # Dedicated native Orbs page, separate from the upstream plugin catalog.
+    orbs_page = root / "bundle/src/core/ui/settings/pages/Orbs/index.tsx"
+    orbs_page.parent.mkdir(parents=True, exist_ok=True)
+    orbs_page.write_bytes((Path(__file__).resolve().parent / "Orbs.tsx").read_bytes())
+    settings_page = "bundle/src/core/ui/settings/index.ts"
+    replace(root, settings_page, '                key: "BUNNY_THEMES",', '''                key: "ORACULOX_ORBS",
+                title: () => "Missões e Orbs",
+                icon: findAssetId("CircleInformationIcon-primary"),
+                render: () => import("@core/ui/settings/pages/Orbs")
+            },
+            {
+                key: "BUNNY_THEMES",''')
+    replace(root, page, 'onPress={() => void openSafeLink("https://discord.com/quests")}', '''onPress={() => navigation.push("BUNNY_CUSTOM_PAGE", {
+                            title: "Missões e Orbs",
+                            render: () => <Orbs />,
+                        })}''')
+    replace(root, page, 'import Updates from "@core/ui/settings/pages/General/Updates";',
+        'import Updates from "@core/ui/settings/pages/General/Updates";\nimport Orbs from "@core/ui/settings/pages/Orbs";')
+    # Keep every simulator assertion; replace only the fixture source with this build's actual signed bytecode.
+    test_path = "ios/Tests/run.sh"
+    test_download = next(line for line in (root / test_path).read_text(encoding="utf-8").splitlines()
+                         if 'curl ' in line and '$SERVE/real.hbc' in line)
+    replace(root, test_path, test_download, 'test -n "$ORACULOX_TEST_BUNDLE" && test -s "$ORACULOX_TEST_BUNDLE" && cp "$ORACULOX_TEST_BUNDLE" "$SERVE/real.hbc" || exit 1')
     constants = root / "bundle/src/lib/utils/constants.ts"
     old = next(s for s in constants.read_text(encoding="utf-8").splitlines() if s.startswith("export const BUILDS_URL = "))
     replace(root, "bundle/src/lib/utils/constants.ts", old, f'export const BUILDS_URL = "{base}";')
@@ -81,7 +104,7 @@ def main():
               "bundle_url": base + "/endcord.min.js", "build_id": args.run_id,
               "version": "0.1.0-preview", "windows_untouched": True,
               "license_validation": "not integrated", "device_validation": "pending",
-              "orbs": "official Discord quests link; no automatic completion"}
+              "orbs": "native read-only quests panel and official links; no automatic completion"}
     args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k:v for k,v in report.items() if k != "plugins"}, ensure_ascii=False))
 

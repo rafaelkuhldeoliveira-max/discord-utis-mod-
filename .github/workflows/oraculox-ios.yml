@@ -46,6 +46,7 @@ jobs:
           node scripts/test.mjs
           bun run build --release-branch next --build-minify
           node --check dist/endcord.min.js
+          node scripts/hermes.mjs dist/endcord.min.js
       - name: Assinar o bundle de preview com chave exclusiva desta compilacao
         shell: bash
         run: |
@@ -56,7 +57,7 @@ jobs:
           openssl pkey -in "$key" -pubout -outform DER | base64 -w0 > mobile/bundle/release-key.pub
           printf '\n' >> mobile/bundle/release-key.pub
           cp mobile/bundle/release-key.pub release/
-          cp mobile/bundle/dist/endcord.min.js release/
+          cp mobile/bundle/dist/endcord.min.js mobile/bundle/dist/endcord.v98.hbc mobile/bundle/dist/endcord.v99.hbc release/
           base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/oraculox-ios/distribuicao/ios/0.1.0-preview/$GITHUB_RUN_ID/"
           ENDCORD_RELEASE_KEY="$(cat "$key")" ENDCORD_RELEASE_BASE_URL="$base" node mobile/bundle/scripts/sign-release.mjs release
           rm -f "$key"
@@ -125,6 +126,8 @@ jobs:
       - name: Testar loader e Hermes no simulador
         working-directory: mobile
         shell: bash
+        env:
+          ORACULOX_TEST_BUNDLE: ${{ github.workspace }}/release/endcord.v${{ matrix.bytecode }}.hbc
         run: bash ios/Tests/run.sh Endcord-simulator.dylib ${{ matrix.bytecode }} ../results
       - uses: actions/upload-artifact@v4
         if: always()

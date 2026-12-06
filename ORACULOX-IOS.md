@@ -6,9 +6,9 @@ Preview 0.1.0 baseado no Endcord Mobile, revisão ab2302f2ea504768f6a5dd499c0ced
 
 - Catálogo nativo mobile de 362 plugins; preservados os controles de ativação e o modo de recuperação da base.
 - Logo reaproveitado da fonte Oráculo X Windows, com novo tema preto e vermelho selecionável em Temas.
-- Painel Geral com informações da versão mobile e acesso à página oficial de Missões e Orbs do Discord.
+- Painel Geral com informações da versão mobile e uma página nativa separada de Missões e Orbs, com leitura do estado local disponível e links oficiais do Discord.
 - Bundle JavaScript compilado e assinado por ECDSA P-256, loader iOS arm64 com verificação obrigatória da assinatura.
-- Testes do bundle e do loader no simulador Hermes 98/99 antes de publicar em distribuicao/ios/0.1.0-preview/<run-id>.
+- Testes do bundle e do loader no simulador Hermes 98/99 usando os próprios arquivos de bytecode gerados e assinados pela compilação antes de publicar em distribuicao/ios/0.1.0-preview/<run-id>.
 - Código-fonte correspondente e licenças originais incluídos no pacote de publicação.
 
 ## Limitações
