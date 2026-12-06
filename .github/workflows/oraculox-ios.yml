@@ -168,3 +168,21 @@ jobs:
           git diff --cached --check
           git commit -m "Publica preview iOS verificado $GITHUB_RUN_ID"
           git push origin HEAD:oraculox-ios
+  package-gbox:
+    needs: publish-preview
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: oraculox-ios
+          persist-credentials: false
+      - name: Gerar IPA do preview aprovado para GBox
+        run: bash -n ios-distribution/repackage-endcord.sh && bash ios-distribution/repackage-endcord.sh "$GITHUB_RUN_ID"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OraculoX-GBox-IPA
+          path: output-gbox/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

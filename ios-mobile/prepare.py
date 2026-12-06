@@ -69,6 +69,10 @@ def main():
     orbs_page = root / "bundle/src/core/ui/settings/pages/Orbs/index.tsx"
     orbs_page.parent.mkdir(parents=True, exist_ok=True)
     orbs_page.write_bytes((Path(__file__).resolve().parent / "Orbs.tsx").read_bytes())
+    (orbs_page.parent / "missionModel.ts").write_bytes((Path(__file__).resolve().parent / "missionModel.ts").read_bytes())
+    (root / "bundle/test/oraculoOrbs.test.ts").write_bytes((Path(__file__).resolve().parent / "oraculoOrbs.test.ts").read_bytes())
+    replace(root, "bundle/src/lib/api/settings.ts", "export interface Settings {",
+        "export interface Settings {\n    oraculoOrbsInstalled?: boolean;")
     settings_page = "bundle/src/core/ui/settings/index.ts"
     replace(root, settings_page, '                key: "BUNNY_THEMES",', '''                key: "ORACULOX_ORBS",
                 title: () => "Missões e Orbs",
@@ -144,7 +148,7 @@ def main():
               "bundle_url": base + "/endcord.min.js", "build_id": args.run_id,
               "version": "0.1.0-preview", "windows_untouched": True,
               "license_validation": "not integrated", "device_validation": "pending",
-              "orbs": "native read-only quests panel and official links; no automatic completion"}
+              "orbs": "native opt-in Orbs module, read-only status, filters, duration and official links; no automatic completion"}
     args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k:v for k,v in report.items() if k != "plugins"}, ensure_ascii=False))
 

@@ -1,77 +1,65 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { getStore } from "@plugins/common";
 import { openSafeLink } from "@lib/utils/externalLinks";
+import { settings } from "@lib/api/settings";
 import { Stack, TableRow, TableRowGroup } from "@metro/common/components";
 import { useEdgeInsets } from "@ui/insets";
 import { useEffect, useState } from "react";
 import { ScrollView } from "react-native";
-
-type Quest = { id: string; name: string; detail: string; status: string };
-type Snapshot = { quests: Quest[]; available: boolean };
-
+import { missionsFrom, type Mission } from "./missionModel";
+type Snapshot = { quests: Mission[]; available: boolean };
+type Filter = "all" | "orbs" | "active" | "completed";
+const labels = { available: "Disponível", active: "Em andamento", completed: "Concluída", claimed: "Recompensa coletada", expired: "Prazo encerrado" };
+const openQuests = () => void openSafeLink("https://discord.com/quests");
 function readQuests(): Snapshot {
     try {
         const store = getStore("QuestStore");
-        // Read only from Discord's existing local state; never modify or submit progress.
-        const raw = typeof store?.getQuests === "function" ? store.getQuests()
-            : typeof store?.getAllQuests === "function" ? store.getAllQuests() : store?.quests;
-        if (!raw || typeof raw !== "object") return { quests: [], available: false };
-        const entries: unknown[] = Array.isArray(raw) ? raw : raw instanceof Map ? Array.from(raw.values()) : Object.values(raw);
-        const quests: Quest[] = [];
-        for (const item of entries) {
-            if (!item || typeof item !== "object") continue;
-            const q = item as any;
-            const cfg = q.config;
-            if (!cfg || typeof q.id !== "string") continue;
-            const name = cfg.messages?.questName ?? cfg.messages?.quest_name ?? cfg.name;
-            const status = q.userStatus ?? q.user_status ?? {};
-            const reward = cfg.rewardsConfig?.rewards ?? cfg.rewards_config?.rewards;
-            const orb = Array.isArray(reward) ? reward.find((x: any) => x?.type === 4) : undefined;
-            const count = orb?.orbQuantity ?? orb?.orb_quantity;
-            const tasks = cfg.taskConfigV2?.tasks ?? cfg.task_config_v2?.tasks ?? cfg.taskConfig?.tasks ?? cfg.task_config?.tasks ?? {};
-            const progress = status.progress ?? {};
-            const tracked = Object.entries(progress).flatMap(([key, value]: [string, any]) => {
-                const target = tasks[key]?.target;
-                const current = value?.value;
-                return typeof current === "number" && Number.isFinite(current) && typeof target === "number" && Number.isFinite(target) && target > 0
-                    ? [Math.floor(Math.max(0, Math.min(current, target))) + " / " + target + " s"] : [];
-            });
-            const detail = [typeof count === "number" && Number.isFinite(count) ? count + " Orbs" : "Recompensa no Discord", ...tracked].join(" • ");
-            quests.push({ id: q.id, name: typeof name === "string" ? name : "Missão", detail,
-                status: status.claimedAt || status.claimed_at ? "Recompensa coletada" : status.completedAt || status.completed_at ? "Concluída"
-                    : status.enrolledAt || status.enrolled_at ? "Em andamento" : "Consultar disponibilidade" });
-        }
-        return { quests, available: true };
-    } catch {
-        return { quests: [], available: false };
-    }
+        const raw = typeof store?.getQuests === "function" ? store.getQuests() : typeof store?.getAllQuests === "function" ? store.getAllQuests() : store?.quests;
+        return { quests: missionsFrom(raw), available: !!raw && typeof raw === "object" };
+    } catch { return { quests: [], available: false }; }
 }
-
 export default function Orbs() {
     const { bottom } = useEdgeInsets();
-    const [snapshot, setSnapshot] = useState<Snapshot>(readQuests);
+    const [installed, setInstalled] = useState(() => settings.oraculoOrbsInstalled === true);
+    const [filter, setFilter] = useState<Filter>("all");
+    const [snapshot, setSnapshot] = useState<Snapshot>({ quests: [], available: false });
     useEffect(() => {
-        const store = getStore("QuestStore");
+        if (!installed) return;
         const refresh = () => setSnapshot(readQuests());
-        if (typeof store?.addChangeListener !== "function" || typeof store?.removeChangeListener !== "function") return;
-        store.addChangeListener(refresh);
-        return () => { store.removeChangeListener(refresh); };
-    }, []);
+        refresh();
+        const store = getStore("QuestStore");
+        const listen = typeof store?.addChangeListener === "function" && typeof store?.removeChangeListener === "function";
+        if (listen) store.addChangeListener(refresh);
+        const timer = setInterval(refresh, 15000);
+        return () => { clearInterval(timer); if (listen) store.removeChangeListener(refresh); };
+    }, [installed]);
+    const activate = (value: boolean) => { settings.oraculoOrbsInstalled = value; setInstalled(value); if (!value) setSnapshot({quests: [], available: false}); };
+    const visible = snapshot.quests.filter(q => filter === "all" || filter === "orbs" && q.orbs || filter === "active" && q.state === "active" || filter === "completed" && (q.state === "completed" || q.state === "claimed"));
     return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 + bottom }}>
         <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-            <TableRowGroup title="Oráculo X • Missões e Orbs">
-                <TableRow label="Progresso real" subLabel="Somente leitura do estado das missões do Discord." />
-                <TableRow label="Atualizar painel" subLabel="Consultar os dados disponíveis no aplicativo." arrow onPress={() => setSnapshot(readQuests())} />
-                <TableRow label="Abrir missões oficiais" subLabel="Aceitar missões, concluir atividades e coletar recompensas." arrow onPress={() => void openSafeLink("https://discord.com/quests")} />
+            <TableRowGroup title="Oráculo X • Instalação de Orbs">
+                <TableRow label="Etapa 1 — Endcord Mod" subLabel="Base mobile instalada." />
+                <TableRow label="Etapa 2 — Painel de Missões e Orbs" subLabel={installed ? "Módulo local ativado" : "Módulo incluído no pacote assinado; ativação separada."} />
+                <TableRow arrow label={installed ? "Desativar módulo de Orbs" : "Instalar / ativar painel de Orbs"} onPress={() => activate(!installed)} />
             </TableRowGroup>
-            <TableRowGroup title="Missões">
-                {!snapshot.available || !snapshot.quests.length
-                    ? <TableRow label="Nenhuma missão visível" subLabel="Abra as missões oficiais. Verifique se Questify não está ocultando as missões." />
-                    : snapshot.quests.map(q => <TableRow key={q.id} label={q.name} subLabel={q.status + " • " + q.detail} />)}
-            </TableRowGroup>
-            <TableRowGroup title="Recompensas">
-                <TableRow label="Consultar saldo e resgatar Orbs" subLabel="Use o Discord para verificar seu saldo e resgatar recompensas." arrow onPress={() => void openSafeLink("https://discord.com/quests")} />
-            </TableRowGroup>
+            {installed && <>
+                <TableRowGroup title="Missões e Orbs">
+                    <TableRow label="Progresso real" subLabel="Leitura do estado das missões. O tempo de atividade só muda conforme os dados do Discord." />
+                    <TableRow arrow label="Atualizar painel" onPress={() => setSnapshot(readQuests())} />
+                    <TableRow arrow label="Abrir missões oficiais" subLabel="Aceitar, realizar atividades e coletar recompensas." onPress={openQuests} />
+                </TableRowGroup>
+                <TableRowGroup title="Filtros">
+                    {([["all","Todas"],["orbs","Recompensas em Orbs"],["active","Em andamento"],["completed","Concluídas"]] as [Filter,string][]).map(([key,label]) =>
+                        <TableRow key={key} label={label} subLabel={filter === key ? "Selecionado" : undefined} onPress={() => setFilter(key)} />)}
+                </TableRowGroup>
+                <TableRowGroup title={"Missões (" + visible.length + ")"}>
+                    {!visible.length && <TableRow label={snapshot.available ? "Nenhuma missão neste filtro" : "Missões indisponíveis"} subLabel="Abra as missões oficiais e verifique se Questify não está ocultando o catálogo." />}
+                    {visible.map(q => <TableRow key={q.id} label={q.name} subLabel={[labels[q.state],q.reward,q.deadline,...q.tasks].join("\n")} arrow onPress={openQuests} />)}
+                </TableRowGroup>
+                <TableRowGroup title="Recompensas">
+                    <TableRow arrow label="Consultar saldo e resgatar Orbs" onPress={openQuests} />
+                </TableRowGroup>
+            </>}
         </Stack>
     </ScrollView>;
 }

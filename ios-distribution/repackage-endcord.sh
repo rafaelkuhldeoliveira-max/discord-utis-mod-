@@ -3,7 +3,9 @@
 # No decryption or signature bypass. GBox must sign the resulting IPA.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-preview="$root/distribuicao/ios/0.1.0-preview/47598531301"
+build_id="$1"
+[[ "$build_id" =~ ^[0-9]+$ ]]
+preview="$root/distribuicao/ios/0.1.0-preview/$build_id"
 out="$root/output-gbox"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -43,7 +45,7 @@ fi
 test "$(otool -D "$loader" | tail -n 1)" = "$(otool -D "$preview/OraculoX.dylib" | tail -n 1)"
 file "$preview/OraculoX.dylib" | grep -q arm64
 grep -aq 'No signed release' "$preview/OraculoX.dylib"
-grep -aq '47598531301/endcord.min.js' "$preview/OraculoX.dylib"
+grep -aq "$build_id/endcord.min.js" "$preview/OraculoX.dylib"
 otool -L "$loader" | tail -n +2 | awk '{print $1}' | sort -u > "$work/old-deps"
 otool -L "$preview/OraculoX.dylib" | tail -n +2 | awk '{print $1}' | sort -u > "$work/new-deps"
 comm -13 "$work/old-deps" "$work/new-deps" | grep -vE '^(/usr/lib/|/System/Library/)' > "$work/unexpected-deps" || true
@@ -72,6 +74,6 @@ unzip -p "$out/OraculoX.ipa" "$relative" > "$work/check.dylib"
 cmp "$preview/OraculoX.dylib" "$work/check.dylib"
 (cd "$out" && shasum -a 256 OraculoX.ipa > SHA256SUMS.txt)
 printf '%s\n' "Base: Endcord iOS 1.0.8 / Discord 354.0 (official Endcord release)" \
-  "OraculoX preview: 47598531301" "JSI compatibility and loader integrity checked" \
+  "OraculoX preview: $build_id" "JSI compatibility and loader integrity checked" \
   "Requires valid GBox signing; not yet tested on a physical iPhone" > "$out/BUILD.txt"
 ls -lh "$out"
