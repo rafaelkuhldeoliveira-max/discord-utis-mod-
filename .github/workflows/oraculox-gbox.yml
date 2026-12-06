@@ -1,0 +1,60 @@
+name: OraculoX - preparar IPA GBox
+on:
+  workflow_dispatch:
+    inputs:
+      base_sha256:
+        description: SHA256 do IPA base autorizado (64 caracteres)
+        required: true
+        type: string
+      authorized:
+        description: Tenho autorizacao para modificar e disponibilizar esta base como artefato do repositorio
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 662dd1442fb694a6d9caf20551efa0d9612e6091
+          persist-credentials: false
+      - name: Validar script e preview publicado
+        run: |
+          bash -n ios-mobile/package-gbox.sh
+          cd distribuicao/ios/0.1.0-preview/47598531301
+          sha256sum -c SHA256SUMS.txt
+  package:
+    if: github.event_name == 'workflow_dispatch' && inputs.authorized == true
+    needs: validate
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      BASE_URL: ${{ secrets.ORACULOX_IOS_BASE_IPA_URL }}
+      BASE_SHA256: ${{ inputs.base_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 662dd1442fb694a6d9caf20551efa0d9612e6091
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Empacotar base fornecida pelo titular autorizado
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BASE_URL" == https://* ]] || { echo "::error::Configure o segredo ORACULOX_IOS_BASE_IPA_URL com uma base autorizada."; exit 1; }
+          [[ "$BASE_SHA256" =~ ^[a-fA-F0-9]{64}$ ]]
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --retry 2 --max-time 600 --max-filesize 1000000000 -o "$RUNNER_TEMP/base.ipa" "$BASE_URL"
+          mkdir -p output
+          bash ios-mobile/package-gbox.sh "$RUNNER_TEMP/base.ipa" "$BASE_SHA256" "$PWD/output/OraculoX.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OraculoX-GBox-unsigned
+          path: output/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
