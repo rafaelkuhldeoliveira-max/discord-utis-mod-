@@ -1,9 +1,12 @@
 name: OraculoX IPA para GBox (base Endcord)
 on:
-  push:
-    branches: [oraculox-ios]
-    paths: ['ios-distribution/**', '.github/workflows/oraculox-gbox-endcord.yml']
   workflow_dispatch:
+    inputs:
+      preview_id:
+        description: ID de preview aprovado e publicado
+        required: true
+        type: string
+        default: '47598531301'
 permissions:
   contents: read
 jobs:
@@ -15,7 +18,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Preparar IPA a partir do Endcord 1.0.8 publicado
-        run: bash -n ios-distribution/repackage-endcord.sh && bash ios-distribution/repackage-endcord.sh
+        env:
+          PREVIEW_ID: ${{ inputs.preview_id }}
+        run: bash -n ios-distribution/repackage-endcord.sh && bash ios-distribution/repackage-endcord.sh "$PREVIEW_ID"
       - uses: actions/upload-artifact@v4
         with:
           name: OraculoX-GBox-IPA
