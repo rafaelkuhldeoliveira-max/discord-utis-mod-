@@ -88,6 +88,46 @@ def main():
     test_download = next(line for line in (root / test_path).read_text(encoding="utf-8").splitlines()
                          if 'curl ' in line and '$SERVE/real.hbc' in line)
     replace(root, test_path, test_download, 'test -n "$ORACULOX_TEST_BUNDLE" && test -s "$ORACULOX_TEST_BUNDLE" && cp "$ORACULOX_TEST_BUNDLE" "$SERVE/real.hbc" || exit 1')
+    # Ensure listener cancellation is complete before returning; keep proof checks intact.
+    replace(root, "ios/Sources/BroadcastLink.x",
+        "/** The port the app listens on, which its proofs name */\nstatic uint16_t listeningPort;\n\n",
+        "")
+    replace(root, "ios/Sources/BroadcastLink.x",
+        "static BOOL serverHandshake(int fd)",
+        "static BOOL serverHandshake(int fd, uint16_t port)")
+    replace(root, "ios/Sources/BroadcastLink.x",
+        "linkProofFor(\"server\", theirs, ours, listeningPort)",
+        "linkProofFor(\"server\", theirs, ours, port)")
+    replace(root, "ios/Sources/BroadcastLink.x",
+        "linkProofFor(\"client\", ours, theirs, listeningPort)",
+        "linkProofFor(\"client\", ours, theirs, port)")
+    replace(root, "ios/Sources/BroadcastLink.x",
+        "static int listenOnLoopback(void)",
+        "static int listenOnLoopback(uint16_t *port)")
+    replace(root, "ios/Sources/BroadcastLink.x",
+        "            listeningPort = linkPort() + i;",
+        "            *port = linkPort() + i;")
+    replace(root, "ios/Sources/BroadcastLink.x",
+        "static void acceptOnLoopback(DCDBroadcastSocketServer *server, int listener, dispatch_source_t source)",
+        "static void acceptOnLoopback(DCDBroadcastSocketServer *server, int listener, uint16_t port, dispatch_source_t source)")
+    replace(root, "ios/Sources/BroadcastLink.x",
+        "    while ((fd = accept(listener, NULL, NULL)) >= 0)",
+        "    while (!dispatch_source_testcancel(source) && (fd = accept(listener, NULL, NULL)) >= 0)")
+    replace(root, "ios/Sources/BroadcastLink.x",
+        "            if (!serverHandshake(fd))",
+        "            if (!serverHandshake(fd, port))")
+    replace(root, "ios/Sources/BroadcastLink.x",
+        "static dispatch_source_t listenerSource;\n\nstatic void stopLoopback(void)\n{\n    if (!listenerSource) return;\n    dispatch_source_cancel(listenerSource);\n    listenerSource = nil;\n}\n\nstatic BOOL startLoopback(DCDBroadcastSocketServer *server)\n{\n    stopLoopback();\n    dispatch_queue_t queue = ivarOf(server, \"_queue\");\n    int listener = queue ? listenOnLoopback() : -1;\n    if (listener < 0)\n    {\n        BunnyLog(@\"The screen share link has no port\");\n        return NO;\n    }\n\n    dispatch_source_t source = dispatch_source_create(DISPATCH_SOURCE_TYPE_READ, listener, 0, queue);\n    __weak DCDBroadcastSocketServer *weakServer = server;\n    dispatch_source_set_event_handler(source, ^{\n        DCDBroadcastSocketServer *strongServer = weakServer;\n        if (strongServer) acceptOnLoopback(strongServer, listener, source);\n    });\n    dispatch_source_set_cancel_handler(source, ^{ close(listener); });\n    dispatch_resume(source);\n    listenerSource = source;\n    return YES;\n}\n\n",
+        "static dispatch_source_t listenerSource;\nstatic dispatch_group_t listenerClosed;\n\n// Caller holds the lifecycle lock. The cancellation handler owns the descriptor;\n// do not close it while a dispatch source can still observe it.\nstatic void stopLoopbackLocked(void)\n{\n    if (!listenerSource) return;\n    dispatch_source_cancel(listenerSource);\n    // The source runs on a dedicated queue, never the caller's Discord queue.\n    // Its event handler only accepts nonblocking sockets and dispatches work.\n    dispatch_group_wait(listenerClosed, DISPATCH_TIME_FOREVER);\n    listenerSource = nil;\n    listenerClosed = nil;\n}\n\nstatic void stopLoopback(void)\n{\n    @synchronized([DCDBroadcastSocketServer class])\n    {\n        stopLoopbackLocked();\n    }\n}\n\nstatic BOOL startLoopback(DCDBroadcastSocketServer *server)\n{\n    @synchronized([DCDBroadcastSocketServer class])\n    {\n        stopLoopbackLocked();\n        dispatch_queue_t queue = ivarOf(server, \"_queue\");\n        uint16_t port = 0;\n        int listener = queue ? listenOnLoopback(&port) : -1;\n        if (listener < 0)\n        {\n            BunnyLog(@\"The screen share link has no port\");\n            return NO;\n        }\n\n        dispatch_queue_t listenerQueue = dispatch_queue_create(\"com.endcord.broadcast.listener\", DISPATCH_QUEUE_SERIAL);\n        dispatch_source_t source = dispatch_source_create(DISPATCH_SOURCE_TYPE_READ, listener, 0, listenerQueue);\n        if (!source)\n        {\n            close(listener);\n            return NO;\n        }\n\n        dispatch_group_t closed = dispatch_group_create();\n        dispatch_group_enter(closed);\n        __weak DCDBroadcastSocketServer *weakServer = server;\n        dispatch_source_set_event_handler(source, ^{\n            DCDBroadcastSocketServer *strongServer = weakServer;\n            if (strongServer) acceptOnLoopback(strongServer, listener, port, source);\n        });\n        dispatch_source_set_cancel_handler(source, ^{\n            close(listener);\n            dispatch_group_leave(closed);\n        });\n        listenerSource = source;\n        listenerClosed = closed;\n        dispatch_resume(source);\n        return YES;\n    }\n}\n\n")
+    replace(root, "ios/Tests/Host.mm",
+        "@property (nonatomic, weak) id delegate;\n@end\n@implementation DCDBroadcastSocketServer",
+        "@property (nonatomic, weak) id delegate;\n- (void)performOnServerQueue:(dispatch_block_t)block;\n@end\n@implementation DCDBroadcastSocketServer")
+    replace(root, "ios/Tests/Host.mm",
+        "- (NSArray *)connections\n{\n    return _connections;\n}",
+        "- (NSArray *)connections\n{\n    return _connections;\n}\n- (void)performOnServerQueue:(dispatch_block_t)block\n{\n    dispatch_sync(_queue, block);\n}")
+    replace(root, "ios/Tests/Host.mm",
+        "        [server stop];\n        DCDBroadcastSocketConnection *late = [DCDBroadcastSocketConnection connectToPath:noGroup delegate:nil];\n        check(@\"link-stops\", late == nil, late ? @\"still connects\" : @\"closed\");\n        finish();",
+        "        // Stop on Discord's own queue: waiting for a cancel handler on that\n        // same queue would deadlock. Check the actual listening socket immediately.\n        [server performOnServerQueue:^{ [server stop]; }];\n        int probe = socket(AF_INET, SOCK_STREAM, 0);\n        int result = connect(probe, (struct sockaddr *)&peer, sizeof(peer));\n        int connectError = errno;\n        close(probe);\n        check(@\"link-port-closed\", result < 0 && connectError == ECONNREFUSED,\n              result == 0 ? @\"TCP still listening\" : @(connectError).stringValue);\n        DCDBroadcastSocketConnection *late = [DCDBroadcastSocketConnection connectToPath:noGroup delegate:nil];\n        check(@\"link-stops\", late == nil, late ? @\"still connects\" : @\"closed\");\n\n        // Repeated lifecycle checks, no timing sleeps or skipped assertions.\n        for (int cycle = 1; cycle <= 3; ++cycle)\n        {\n            __block BOOL restarted = NO;\n            [server performOnServerQueue:^{ restarted = [server startWithError:nil]; }];\n            DCDBroadcastSocketConnection *next = restarted\n                ? [DCDBroadcastSocketConnection connectToPath:noGroup delegate:nil] : nil;\n            check([NSString stringWithFormat:@\"link-restart-%d\", cycle],\n                  restarted && next != nil, next ? @\"connected\" : @\"restart failed\");\n            struct sockaddr_in nextPeer = {0};\n            socklen_t nextLength = sizeof(nextPeer);\n            BOOL gotPeer = next && getpeername(next.fd, (struct sockaddr *)&nextPeer, &nextLength) == 0;\n            [server performOnServerQueue:^{ [server stop]; }];\n            [server performOnServerQueue:^{ [server stop]; }]; // idempotent\n            int nextProbe = socket(AF_INET, SOCK_STREAM, 0);\n            int nextResult = gotPeer && nextProbe >= 0\n                ? connect(nextProbe, (struct sockaddr *)&nextPeer, sizeof(nextPeer)) : 0;\n            int nextError = errno;\n            if (nextProbe >= 0) close(nextProbe);\n            check([NSString stringWithFormat:@\"link-restart-stops-%d\", cycle],\n                  gotPeer && nextResult < 0 && nextError == ECONNREFUSED,\n                  nextResult == 0 ? @\"not proven closed\" : @(nextError).stringValue);\n            if (next) close(next.fd);\n        }\n        finish();")
     constants = root / "bundle/src/lib/utils/constants.ts"
     old = next(s for s in constants.read_text(encoding="utf-8").splitlines() if s.startswith("export const BUILDS_URL = "))
     replace(root, "bundle/src/lib/utils/constants.ts", old, f'export const BUILDS_URL = "{base}";')
