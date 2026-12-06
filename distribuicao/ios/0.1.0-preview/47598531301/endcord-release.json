@@ -1,0 +1,22 @@
+{
+    "format": 1,
+    "sequence": 1796524250,
+    "commit": "470679b176ffb7025d6bf2730a478455720326c7",
+    "files": {
+        "endcord.min.js": {
+            "size": 3968368,
+            "sha256": "9903bfcd48ea3d877efbed6edacb8360d52ae8fc26c802378a5582795bf26319",
+            "url": "https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/oraculox-ios/distribuicao/ios/0.1.0-preview/47598531301/endcord.min.js"
+        },
+        "endcord.v98.hbc": {
+            "size": 5802652,
+            "sha256": "718a7893fb64d3f45c79afa2928cbdbe5c80c7846d4507ed63799fa388d6e51d",
+            "url": "https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/oraculox-ios/distribuicao/ios/0.1.0-preview/47598531301/endcord.v98.hbc"
+        },
+        "endcord.v99.hbc": {
+            "size": 5771783,
+            "sha256": "82974b1467b7e7da40c63fdfd93c8d8bcc2057c408bad5d3c8a175f1f62aa311",
+            "url": "https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/oraculox-ios/distribuicao/ios/0.1.0-preview/47598531301/endcord.v99.hbc"
+        }
+    }
+}
