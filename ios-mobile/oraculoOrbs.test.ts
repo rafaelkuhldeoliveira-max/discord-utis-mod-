@@ -12,3 +12,24 @@ test("absent progress is unknown; expired and claimed states",()=>{
  expect(missionsFrom([{id:"1",config,userStatus:{claimedAt:"x"}}],0)[0].state).toBe("claimed");
  expect(missionsFrom(null)).toEqual([]);
 });
+
+import { watchQuests } from "../src/core/ui/settings/pages/Orbs/questWatcher";
+test("malformed quest does not hide valid quests",()=>{
+ const broken={id:"broken",get config(){throw Error("bad quest");}};
+ expect(missionsFrom([broken,{id:"good",config}],0).map(x=>x.id)).toEqual(["good"]);
+});
+test("store unavailable or throwing is harmless; dispose idempotently",()=>{
+ let calls=0; const stop=watchQuests(()=>{throw Error("not ready");},()=>{calls++;},60000);
+ expect(calls).toBe(1);stop();stop();expect(calls).toBe(1);
+});
+test("unsubscribe and ignore callbacks after unmount",()=>{
+ let cb:()=>void=()=>{};let removed=0;let calls=0;
+ const store={addChangeListener(fn:()=>void){cb=fn;},removeChangeListener(fn:()=>void){expect(fn).toBe(cb);removed++;}};
+ const stop=watchQuests(()=>store,()=>{calls++;},60000);
+ cb();expect(calls).toBe(2);stop();stop();cb();expect(calls).toBe(2);expect(removed).toBe(1);
+});
+test("throwing subscription and removal do not break the panel",()=>{
+ let calls=0;
+ const stop=watchQuests(()=>({addChangeListener(){throw Error("bad listener");},removeChangeListener(){throw Error("bad cleanup");}}),()=>{calls++;},60000);
+ expect(calls).toBe(1);expect(stop).not.toThrow();
+});

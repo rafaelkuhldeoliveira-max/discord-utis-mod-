@@ -2,15 +2,21 @@
 import { getStore } from "@plugins/common";
 import { openSafeLink } from "@lib/utils/externalLinks";
 import { settings } from "@lib/api/settings";
+import { isSafeMode } from "@core/debug/safeMode";
+import ErrorBoundary from "@lib/ui/components/ErrorBoundary";
+import { showToast } from "@lib/ui/toasts";
 import { Stack, TableRow, TableRowGroup } from "@metro/common/components";
 import { useEdgeInsets } from "@ui/insets";
 import { useEffect, useState } from "react";
 import { ScrollView } from "react-native";
 import { missionsFrom, type Mission } from "./missionModel";
+import { watchQuests } from "./questWatcher";
 type Snapshot = { quests: Mission[]; available: boolean };
 type Filter = "all" | "orbs" | "active" | "completed";
 const labels = { available: "Disponível", active: "Em andamento", completed: "Concluída", claimed: "Recompensa coletada", expired: "Prazo encerrado" };
-const openQuests = () => void openSafeLink("https://discord.com/quests");
+const openQuests = () => { void openSafeLink("https://discord.com/quests").catch(() => {
+    try { showToast("Não foi possível abrir as missões oficiais."); } catch {}
+}); };
 function readQuests(): Snapshot {
     try {
         const store = getStore("QuestStore");
@@ -18,23 +24,25 @@ function readQuests(): Snapshot {
         return { quests: missionsFrom(raw), available: !!raw && typeof raw === "object" };
     } catch { return { quests: [], available: false }; }
 }
-export default function Orbs() {
+export default function Orbs() { return <ErrorBoundary><OrbsPage /></ErrorBoundary>; }
+function OrbsPage() {
     const { bottom } = useEdgeInsets();
-    const [installed, setInstalled] = useState(() => settings.oraculoOrbsInstalled === true);
+    const safe = isSafeMode();
+    const [installed, setInstalled] = useState(() => { try { return settings.oraculoOrbsInstalled === true; } catch { return false; } });
     const [filter, setFilter] = useState<Filter>("all");
     const [snapshot, setSnapshot] = useState<Snapshot>({ quests: [], available: false });
     useEffect(() => {
-        if (!installed) return;
-        const refresh = () => setSnapshot(readQuests());
-        refresh();
-        const store = getStore("QuestStore");
-        const listen = typeof store?.addChangeListener === "function" && typeof store?.removeChangeListener === "function";
-        if (listen) store.addChangeListener(refresh);
-        const timer = setInterval(refresh, 15000);
-        return () => { clearInterval(timer); if (listen) store.removeChangeListener(refresh); };
-    }, [installed]);
-    const activate = (value: boolean) => { settings.oraculoOrbsInstalled = value; setInstalled(value); if (!value) setSnapshot({quests: [], available: false}); };
+        if (!installed || safe) return;
+        return watchQuests(() => getStore("QuestStore"), () => setSnapshot(readQuests()));
+    }, [installed, safe]);
+    const activate = (value: boolean) => {
+        if (safe) return;
+        try { settings.oraculoOrbsInstalled = value; setInstalled(value); }
+        catch { try { showToast("Não foi possível salvar a configuração do módulo."); } catch {} return; }
+        if (!value) setSnapshot({quests: [], available: false});
+    };
     const visible = snapshot.quests.filter(q => filter === "all" || filter === "orbs" && q.orbs || filter === "active" && q.state === "active" || filter === "completed" && (q.state === "completed" || q.state === "claimed"));
+    if (safe) return <ScrollView contentContainerStyle={{ padding: 16 }}><TableRowGroup title="Modo seguro"><TableRow label="Painel de Orbs pausado" subLabel="Saia do modo seguro nas configurações gerais para reativar." /></TableRowGroup></ScrollView>;
     return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 + bottom }}>
         <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
             <TableRowGroup title="Oráculo X • Instalação de Orbs">

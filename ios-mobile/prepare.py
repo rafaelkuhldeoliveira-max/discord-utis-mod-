@@ -70,6 +70,7 @@ def main():
     orbs_page.parent.mkdir(parents=True, exist_ok=True)
     orbs_page.write_bytes((Path(__file__).resolve().parent / "Orbs.tsx").read_bytes())
     (orbs_page.parent / "missionModel.ts").write_bytes((Path(__file__).resolve().parent / "missionModel.ts").read_bytes())
+    (orbs_page.parent / "questWatcher.ts").write_bytes((Path(__file__).resolve().parent / "questWatcher.ts").read_bytes())
     (root / "bundle/test/oraculoOrbs.test.ts").write_bytes((Path(__file__).resolve().parent / "oraculoOrbs.test.ts").read_bytes())
     replace(root, "bundle/src/lib/api/settings.ts", "export interface Settings {",
         "export interface Settings {\n    oraculoOrbsInstalled?: boolean;")

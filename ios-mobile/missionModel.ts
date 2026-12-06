@@ -12,6 +12,7 @@ export function missionsFrom(raw: unknown, now = Date.now()): Mission[] {
     const result = new Map<string,Mission>();
     for (const item of entries) {
         if (!item || typeof item !== "object") continue;
+        try {
         const q = item as any;
         if (typeof q.id !== "string" || !q.config) continue;
         const c = q.config, u = q.userStatus ?? q.user_status ?? {};
@@ -26,14 +27,16 @@ export function missionsFrom(raw: unknown, now = Date.now()): Mission[] {
         const progress = u.progress ?? {};
         const taskRows = Object.entries(tasks).map(([key, item]) => {
             const target = (item as any)?.target, observed = progress[key]?.value;
-            const title = timed[key] ?? "Atividade " + key;
+            const known = Object.prototype.hasOwnProperty.call(timed, key);
+            const title = known ? timed[key] : "Atividade " + key;
             if (typeof target !== "number" || !Number.isFinite(target) || target <= 0 || typeof observed !== "number" || !Number.isFinite(observed)) return title + " • progresso não informado";
             const current = Math.max(0, Math.min(observed, target));
-            if (!timed[key]) return title + " • " + Math.floor(current) + "/" + target + " unidades";
+            if (!known) return title + " • " + Math.floor(current) + "/" + target + " unidades";
             return title + " • " + Math.floor(current / target * 100) + "% • faltam " + duration(target - current) + " de atividade registrada";
         });
         const name = c.messages?.questName ?? c.messages?.quest_name ?? c.name;
         result.set(q.id, { id: q.id, name: typeof name === "string" ? name : "Missão", reward: orb ? typeof count === "number" && Number.isFinite(count) && count >= 0 ? count + " Orbs" : "Orbs (quantidade indisponível)" : "Outra recompensa", orbs: !!orb, state, tasks: taskRows, deadline: Number.isFinite(deadline) ? deadline > now ? "Prazo restante: " + duration((deadline - now)/1000) : "Prazo encerrado" : "Prazo não informado" });
+        } catch { /* A malformed quest must not discard the rest of the catalog. */ }
     }
     return Array.from(result.values());
 }
