@@ -47,7 +47,7 @@ def main():
     (root / "bundle/src/assets/icons/endcord.png").write_bytes(portrait)
     replace(root, "bundle/src/core/i18n/default.json", '"BUNNY": "Endcord"', '"BUNNY": "Oráculo X"')
     replace(root, "bundle/src/lib/addons/themes/builtin/index.ts", "const PRESETS: Preset[] = [",
-        'const PRESETS: Preset[] = [\n    { key: "oraculox", name: "Oráculo X", description: "Preto e vermelho escarlate.", accent: "#d92947", light: "#ff8095", background: "#09090b" },')
+        'const PRESETS: Preset[] = [\n    { key: "oraculox", name: "Oráculo X", description: "Preto e vermelho escarlate.", accent: "#e83c57", light: "#ff8095", background: "#09090b" },')
     replace(root, "bundle/test/themes.test.ts", 'expect(ids.length).toBe(9);',
         'expect(ids.length).toBe(10);\n        expect(ids).toContain("endcord:theme/oraculox");')
     page = "bundle/src/core/ui/settings/pages/General/index.tsx"
@@ -55,6 +55,13 @@ def main():
                     <TableRow label="Versão mobile" subLabel="0.1.0 preview — base Endcord Mobile" />
                     <TableRow label="Plugins" subLabel="362 plugins nativos da base mobile; ativação individual." />
                     <TableRow label="Tema" subLabel="Selecione Oráculo X em Temas." />
+                    <TableRow
+                        arrow
+                        label="Missões e Orbs"
+                        subLabel="Consultar missões, progresso e recompensas no Discord."
+                        onPress={() => void openSafeLink("https://discord.com/quests")}
+                    />
+                    <TableRow label="Compatibilidade" subLabel="O executor PowerShell de missões é exclusivo do Windows." />
                     <TableRow label="Licença Oráculo X" subLabel="Integração iOS ainda não validada." />
                 </TableRowGroup>
                 <Updates />''')
@@ -73,7 +80,8 @@ def main():
               "mobile_plugin_count": len(names), "plugin_files": len(before), "plugins": names,
               "bundle_url": base + "/endcord.min.js", "build_id": args.run_id,
               "version": "0.1.0-preview", "windows_untouched": True,
-              "license_validation": "not integrated", "device_validation": "pending"}
+              "license_validation": "not integrated", "device_validation": "pending",
+              "orbs": "official Discord quests link; no automatic completion"}
     args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k:v for k,v in report.items() if k != "plugins"}, ensure_ascii=False))
 
