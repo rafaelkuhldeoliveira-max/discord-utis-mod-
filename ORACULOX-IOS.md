@@ -6,7 +6,7 @@ Preview 0.1.0 baseado no Endcord Mobile, revisão ab2302f2ea504768f6a5dd499c0ced
 
 - Catálogo nativo mobile de 362 plugins; preservados os controles de ativação e o modo de recuperação da base.
 - Logo reaproveitado da fonte Oráculo X Windows, com novo tema preto e vermelho selecionável em Temas.
-- Painel Geral com informações da versão mobile.
+- Painel Geral com informações da versão mobile e acesso à página oficial de Missões e Orbs do Discord.
 - Bundle JavaScript compilado e assinado por ECDSA P-256, loader iOS arm64 com verificação obrigatória da assinatura.
 - Testes do bundle e do loader no simulador Hermes 98/99 antes de publicar em distribuicao/ios/0.1.0-preview/<run-id>.
 - Código-fonte correspondente e licenças originais incluídos no pacote de publicação.
@@ -17,7 +17,7 @@ Esta versão não é um IPA instalável. O aplicativo Discord não é redistribu
 
 A chave de assinatura do bundle deste preview é exclusiva da compilação. Uma distribuição estável requer uma chave de release persistente protegida e uma estratégia de atualização. A chave privada não é publicada.
 
-A integração de licenças do Oráculo X para iOS, as funcionalidades exclusivas de Windows e o teste de cada plugin em um iPhone físico ainda não foram concluídos. Os plugins de desktop não são copiados como se fossem plugins React Native.
+A integração de licenças do Oráculo X para iOS, as funcionalidades exclusivas de Windows e o teste de cada plugin em um iPhone físico ainda não foram concluídos. Os plugins de desktop não são copiados como se fossem plugins React Native. O executor Windows do repositório Missoes-Orbs-OraculoX1 permanece independente; a integração iOS não simula progresso nem captura credenciais.
 
 ## Compilação
 
