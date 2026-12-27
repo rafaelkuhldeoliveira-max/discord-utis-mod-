@@ -1505,7 +1505,7 @@ if (window.__DiscordUtilsLoaded) {  } else {
     }
 
     try { duVoiceCapture(); }
-    catch (error) { console.warn('[Oraculo X] Hook indisponivel:', error); }
+    catch (error) { console.warn('[DiscordUtils Mod] Hook indisponivel:', error); }
     // Verifica continuamente se o Discord recriou a conexao de voz.
     setInterval(() => { try { duVoiceHookGateway(); } catch (_) {} }, 2500);
 
