@@ -41,7 +41,7 @@ A edição desktop utiliza uma chave de acesso própria. Utilize somente as cred
 <details>
 <summary>Créditos e licenças</summary>
 
-A edição desktop utiliza uma base adaptada de código aberto: Endcord Desktop, de rootpoi e colaboradores, sob GPL-3.0-or-later. Os avisos das dependências e as licenças aplicáveis acompanham os artefatos de distribuição. [Projeto de origem](https://github.com/Endcord/EndcordDesktop).
+A identidade visual do Oráculo X é própria. A edição desktop incorpora componentes de código aberto de [Endcord Desktop](https://github.com/Endcord/EndcordDesktop), de rootpoi e colaboradores (GPL-3.0-or-later). Os avisos e as licenças aplicáveis acompanham os artefatos de distribuição.
 
 </details>
 
