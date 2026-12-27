@@ -1,33 +1,50 @@
-# Oráculo X – Ultra Plugin
+<div align="center">
 
-Para instalar ou atualizar, baixe o ZIP, extraia os arquivos e abra **OraculoX-Installer.exe**. [Baixar para Windows](https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/1189d1379e9bbaf64e8495d9434ac6aa3df9c48c/distribuicao/windows/OraculoX-Windows.zip)
+<img src="assets/personagem.jpg" alt="Mara, personagem do Oráculo X" width="220" />
 
-Deixe marcada a opção **Abrir o Discord automaticamente ao terminar**. Nas próximas vezes, use o atalho habitual do Discord. Em **Configurações → OraculoX → Voz**, ligue o teste do microfone para experimentar os efeitos locais de voz e o grave de DJ.
+# Oráculo X
 
-No instalador, escolha o cliente e clique em **Instalar OraculoX**. Para abrir o painel, entre em **Configurações → OraculoX → Abrir painel OraculoX**.
+**Ultra Plugin · Windows**
 
-O instalador também oferece reparo e desinstalação. A compilação atual não tem assinatura Authenticode.
+Interface em português do Brasil com identidade visual em preto e vermelho carmesim.
 
-[Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/1189d1379e9bbaf64e8495d9434ac6aa3df9c48c/distribuicao/windows)
+</div>
 
-## Componentes anteriores
+---
 
-As seções abaixo documentam os componentes anteriores, mantidos no repositório para compatibilidade e histórico.
+## Recursos
 
-**Tema:** preto + vermelho carmesim. O instalador passou a usar o renderer GLOBAL do Oraculo X; preserva a aba **Missoes**, o acompanhamento de **Orbs** e as demais funcoes do arquivo `discordutils-global/renderer.js`, sem instalar um segundo interceptor de voz.
+| Área | Recursos |
+| :--- | :--- |
+| **Missões** | Acompanhamento de missões, progresso e tempo restante estimado. |
+| **Orbs** | Contador e acompanhamento de Orbs. |
+| **Interface** | Painel e identidade visual do Oráculo X em português do Brasil. |
+| **Personalização** | Tema preto e vermelho carmesim. |
+| **Acesso** | Validação por chave de acesso própria da edição desktop. |
 
-## Missões e Orbs — visual Oráculo X
+## Edição para Windows
 
-- A aba **Missões** e o contador de **Orbs** permanecem no renderer global.
-- Cartões de missões, filtros, recompensa, botões, notificações, executor flutuante e barras de progresso usam vermelho carmesim e preto, em vez dos antigos acentos azul/roxo.
-- O progresso mostra **tempo realizado / duração da tarefa / restante estimado** usando os segundos reportados pela missão; o indicador não é um cronômetro independente nem garante a conclusão em determinada hora.
-- O tema altera somente **apresentação e formatação do progresso**. Não reduz o tempo exigido nem modifica as rotas de execução ou resgate do Discord.
-- Testes de formato, limites, barra de progresso, cores, sintaxe e hashes do instalador constam do workflow do GitHub. Nenhum teste automatizado substitui validação com conta real.
+A revisão desktop mais recente identificada no material do projeto é de **23 de dezembro de 2026**, com instalador de versão interna **4.1.3.0**.
 
-## Voz — alteracoes sem reiniciar
+A publicação do novo instalador neste repositório ainda está pendente. As versões anteriores permanecem no histórico de desenvolvimento.
 
-- **Fake Mute**: botao pequeno, atalho **F6**, envia `self_mute=true` e preserva o microfone local.
-- **Fake Voice**: botao maior, atalho **F7**, envia `self_mute=true` e `self_deaf=true`, preservando o audio local.
-- Abra **Oraculo X > Mod** para ligar/desligar os dois interruptores. Os botoes extras na barra de voz tambem alternam imediatamente. **Nao existe aviso de reinicio por clique.**
-- As preferencias de voz ficam salvas nas configuracoes locais. Fora de uma chamada o estado fica preparado e pode depender da proxima conexao/reconexao.
-- O mecanismo tenta o WebSocket ou o modulo Gateway interno; o Discord pode alterar essas interfaces a qualquer momento. O painel informa envios nao confirmados. **A exibição para outras pessoas nao foi comprovada em chamada real.** Confirme numa chamada de teste com outra conta.
+## Atendimento e informações
+
+Para consultar a disponibilidade dos serviços e obter informações sobre o projeto, acesse o [servidor de atendimento](https://discord.gg/xQHpxMPvVb).
+
+## Sobre o acesso
+
+A edição desktop utiliza uma chave de acesso própria. Utilize somente as credenciais solicitadas pelo projeto; não forneça a senha da sua conta de comunicação.
+
+---
+
+<details>
+<summary>Créditos e licenças</summary>
+
+A edição desktop utiliza uma base adaptada de código aberto: Endcord Desktop, de rootpoi e colaboradores, sob GPL-3.0-or-later. Os avisos das dependências e as licenças aplicáveis acompanham os artefatos de distribuição. [Projeto de origem](https://github.com/Endcord/EndcordDesktop).
+
+</details>
+
+<div align="center">
+<strong>ORÁCULO X</strong>
+</div>
