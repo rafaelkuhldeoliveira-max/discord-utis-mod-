@@ -188,8 +188,8 @@ function Get-PluginFromRepo {
     # Baixa a versao global completa para preservar Missoes, Orbs e demais funcoes.
     $base = "https://raw.githubusercontent.com/$Repo/$Branch/discordutils-global"
     $expectedHashes = @{
-        'inject.js' = '2D82206851985F78091199105443635C9476DB47D9D12091FBEA9210ED34054C'
-        'renderer.js' = '86BD2A76257D14DAA6C9CB039DE058467AA41122D89B62BCCB44A5771A941971'
+        'inject.js' = '9DE1F7FC18C2C02BC6E6271719E8385590DB5DDA2D969969780B4A88D606C64A'
+        'renderer.js' = 'A19B1D35C93759BC67E3E3D9F1CCE875BF4E0B86D6B68466D73CA61F5757D8F8'
     }
     foreach ($f in @('inject.js', 'renderer.js')) {
         Write-Log "Baixando $f do GitHub..."
