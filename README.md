@@ -1,4 +1,4 @@
-# OraculoX PC para Windows
+# Oráculo X – Ultra Plugin
 
 Para instalar ou atualizar, baixe o ZIP, extraia os arquivos e abra **OraculoX-Installer.exe**. [Baixar para Windows](https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/1189d1379e9bbaf64e8495d9434ac6aa3df9c48c/distribuicao/windows/OraculoX-Windows.zip)
 
@@ -6,19 +6,13 @@ Deixe marcada a opção **Abrir o Discord automaticamente ao terminar**. Nas pr�
 
 No instalador, escolha o cliente e clique em **Instalar OraculoX**. Para abrir o painel, entre em **Configurações → OraculoX → Abrir painel OraculoX**.
 
-Se preferir usar o PowerShell, execute o comando abaixo para abrir o instalador.
+O instalador também oferece reparo e desinstalação. A compilação atual não tem assinatura Authenticode.
 
-```powershell
-irm https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/main/instalar-global.ps1 | iex
-```
+[Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/1189d1379e9bbaf64e8495d9434ac6aa3df9c48c/distribuicao/windows)
 
-O script confere o SHA-256 do pacote e do executável antes de abrir a janela **Instalador OraculoX**. Use a janela para escolher a instalação do Discord e confirmar a operação. O instalador também oferece reparo e desinstalação. A compilação atual não tem assinatura Authenticode.
+## Componentes anteriores
 
-[Script do PowerShell](instalar-global.ps1) · [Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/1189d1379e9bbaf64e8495d9434ac6aa3df9c48c/distribuicao/windows)
-
-## DiscordUtils Mod (projeto anterior)
-
-As seções abaixo documentam o complemento anterior, preservado nas pastas `discordutils-global` e `discordutils-plus`.
+As seções abaixo documentam os componentes anteriores, mantidos no repositório para compatibilidade e histórico.
 
 **Tema:** preto + vermelho carmesim. O instalador passou a usar o renderer GLOBAL do Oraculo X; preserva a aba **Missoes**, o acompanhamento de **Orbs** e as demais funcoes do arquivo `discordutils-global/renderer.js`, sem instalar um segundo interceptor de voz.
 
