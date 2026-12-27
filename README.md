@@ -1,50 +1,41 @@
-# OraculoX PC para Windows
+# Oraculo X
 
-Para instalar ou atualizar, baixe o ZIP, extraia os arquivos e abra **OraculoX-Installer.exe**. [Baixar para Windows](https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/1189d1379e9bbaf64e8495d9434ac6aa3df9c48c/distribuicao/windows/OraculoX-Windows.zip)
+Ferramentas para personalizar a experiência no Discord. Este repositório reúne o instalador para Windows, componentes do painel, um bot auxiliar e pacotes de distribuição.
 
-Deixe marcada a opção **Abrir o Discord automaticamente ao terminar**. Nas próximas vezes, use o atalho habitual do Discord. Em **Configurações → OraculoX → Voz**, ligue o teste do microfone para experimentar os efeitos locais de voz e o grave de DJ.
+## Comece por aqui
 
-No instalador, escolha o cliente e clique em **Instalar OraculoX**. Para abrir o painel, entre em **Configurações → OraculoX → Abrir painel OraculoX**.
+A distribuição para Windows está em [`distribuicao/windows`](distribuicao/windows). Baixe o pacote, confira o SHA-256 com o arquivo `SHA256SUMS.txt` da mesma versão, extraia o ZIP e abra `OraculoX-Installer.exe`. O instalador permite instalar, reparar e desinstalar. O executável atual não tem assinatura Authenticode.
 
-Se preferir usar o PowerShell, execute o comando abaixo para abrir o instalador.
+O script [`instalar-global.ps1`](instalar-global.ps1) também abre o instalador gráfico. Revise o script antes de executá-lo. No Discord, abra **Configurações → Oraculo X** para acessar o painel.
 
-```powershell
-irm https://raw.githubusercontent.com/rafaelkuhldeoliveira-max/discord-utis-mod-/main/instalar-global.ps1 | iex
-```
+## Componentes
 
-O script confere o SHA-256 do pacote e do executável antes de abrir a janela **Instalador OraculoX**. Use a janela para escolher a instalação do Discord e confirmar a operação. O instalador também oferece reparo e desinstalação. A compilação atual não tem assinatura Authenticode.
+| Caminho | Função |
+| --- | --- |
+| `plugin/` | Recursos e interface do Oraculo X. |
+| `discordutils-global/` | Base legada da interface e integração. O nome da pasta e algumas chaves internas permanecem por compatibilidade. |
+| `discordutils-plus/` | Complemento legado de voz. A licença original está em [`LICENSE_ORIGINAL.txt`](discordutils-plus/LICENSE_ORIGINAL.txt). |
+| `coleira-bot/` | Bot auxiliar com instruções e testes próprios. |
+| `test/` | Testes automatizados do projeto. |
+| `distribuicao/windows/` | Pacotes publicados e respectivos hashes. |
 
-[Script do PowerShell](instalar-global.ps1) · [Pacote para Windows e hashes](https://github.com/rafaelkuhldeoliveira-max/discord-utis-mod-/tree/1189d1379e9bbaf64e8495d9434ac6aa3df9c48c/distribuicao/windows)
+## Versões disponíveis neste repositório
 
-## DiscordUtils Mod (projeto anterior)
+| Versão | Evidência no repositório | Observação |
+| --- | --- | --- |
+| 4.1.4 | `distribuicao/windows/4.1.4/` | Pacote fonte, hashes e instruções de voz. |
+| 4.1.5 | `distribuicao/windows/4.1.5/` | Pacote Windows e hashes. |
+| 4.1.6 | `distribuicao/windows/4.1.6/` | Pacote Windows e hashes. |
+| 4.1.7 | `distribuicao/windows/4.1.7/` | Pacote Windows, hashes e manifesto. |
 
-As seções abaixo documentam o complemento anterior, preservado nas pastas `discordutils-global` e `discordutils-plus`.
+Há também um ZIP diretamente em `distribuicao/windows/`, sem número de versão no caminho. Confira o pacote e seus hashes antes de distribuí-lo. Esta tabela lista apenas as versões identificáveis na árvore atual; não equivale a um histórico completo de lançamentos.
 
-**Tema:** preto + vermelho carmesim. O instalador passou a usar o renderer GLOBAL do Oraculo X; preserva a aba **Missoes**, o acompanhamento de **Orbs** e as demais funcoes do arquivo `discordutils-global/renderer.js`, sem instalar um segundo interceptor de voz.
+## Desenvolvimento e verificação
 
-## Missões e Orbs — visual Oráculo X
+O workflow [`oraculo-x-check.yml`](.github/workflows/oraculo-x-check.yml) executa verificações automatizadas. Os testes em `test/` e `coleira-bot/test/` cobrem partes específicas do comportamento. A execução automatizada não comprova o funcionamento no cliente Discord em uma chamada real.
 
-- A aba **Missões** e o contador de **Orbs** permanecem no renderer global.
-- Cartões de missões, filtros, recompensa, botões, notificações, executor flutuante e barras de progresso usam vermelho carmesim e preto, em vez dos antigos acentos azul/roxo.
-- O progresso mostra **tempo realizado / duração da tarefa / restante estimado** usando os segundos reportados pela missão; o indicador não é um cronômetro independente nem garante a conclusão em determinada hora.
-- O tema altera somente **apresentação e formatação do progresso**. Não reduz o tempo exigido nem modifica as rotas de execução ou resgate do Discord.
-- Testes de formato, limites, barra de progresso, cores, sintaxe e hashes do instalador constam do workflow do GitHub. Nenhum teste automatizado substitui validação com conta real.
+## Inspirações e créditos
 
-## Voz — alteracoes sem reiniciar
+A interface e partes do instalador derivam de [DarkModeBR/DiscordUtils](https://github.com/DarkModeBR/DiscordUtils), sob licença MIT. O aviso de licença original deve acompanhar as partes derivadas. O recurso de voz teve como referência [mrcrossog/FakeMuteX](https://github.com/mrcrossog/FakeMuteX). Uma integração opcional com plataforma de terceiros se baseia em código atribuído a SaucyDuck no próprio diretório.
 
-- **Fake Mute**: botao pequeno, atalho **F6**, envia `self_mute=true` e preserva o microfone local.
-- **Fake Voice**: botao maior, atalho **F7**, envia `self_mute=true` e `self_deaf=true`, preservando o audio local.
-- Abra **Oraculo X > Mod** para ligar/desligar os dois interruptores. Os botoes extras na barra de voz tambem alternam imediatamente. **Nao existe aviso de reinicio por clique.**
-- As preferencias de voz ficam salvas nas configuracoes locais. Fora de uma chamada o estado fica preparado e pode depender da proxima conexao/reconexao.
-- O mecanismo tenta o WebSocket ou o modulo Gateway interno; o Discord pode alterar essas interfaces a qualquer momento. O painel informa envios nao confirmados. **A exibição para outras pessoas nao foi comprovada em chamada real.** Confirme numa chamada de teste com outra conta.
-
-O repositório inclui um plugin Vencord **opcional, separado**, em [vencord-userplugin/oraculoXFakeVoice](vencord-userplugin/). Depois de compilado e ativado, alternar `fakeMute` e `fakeDeafen` nele nao exige reinicio, mas ativar pela primeira vez um plugin Vencord com patch pode exigir.
-
-## Advertencias e testes
-
-As mudancas sao experimentais. Alteracoes no Gateway do Discord podem impedir a funcionalidade. Nao foram realizados testes no cliente Discord real nesta sessao.
-
-Uma verificacao automatica de sintaxe e regras de consentimento esta descrita em [GitHub Actions](.github/workflows/oraculo-x-check.yml). Se GitHub Actions nao estiver habilitado, os testes ainda nao terao sido executados.
-
-- Base de instalador: [DarkModeBR/DiscordUtils](https://github.com/DarkModeBR/DiscordUtils), licenca MIT.
-- Referencia de Fake Mute: [mrcrossog/FakeMuteX](https://github.com/mrcrossog/FakeMuteX).
+Oraculo X é o nome do produto mantido neste repositório. Nomes de APIs, caminhos legados e créditos de projetos externos identificam dependências ou origem do código.

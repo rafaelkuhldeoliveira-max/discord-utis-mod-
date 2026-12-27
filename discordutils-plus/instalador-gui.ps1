@@ -67,7 +67,7 @@ function Start-DedicatedGui {
         '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$self`""
     )
     Write-Host ''
-    Write-Host '  Abrindo o Discord Utils...' -ForegroundColor Green
+    Write-Host '  Abrindo o Oraculo X...' -ForegroundColor Green
     Write-Host '  Use a janela para instalar.' -ForegroundColor DarkGray
     Write-Host ''
 }
@@ -188,8 +188,8 @@ function Get-PluginFromRepo {
     # Baixa a versao global completa para preservar Missoes, Orbs e demais funcoes.
     $base = "https://raw.githubusercontent.com/$Repo/$Branch/discordutils-global"
     $expectedHashes = @{
-        'inject.js' = '2D82206851985F78091199105443635C9476DB47D9D12091FBEA9210ED34054C'
-        'renderer.js' = '86BD2A76257D14DAA6C9CB039DE058467AA41122D89B62BCCB44A5771A941971'
+        'inject.js' = '9DE1F7FC18C2C02BC6E6271719E8385590DB5DDA2D969969780B4A88D606C64A'
+        'renderer.js' = 'A19B1D35C93759BC67E3E3D9F1CCE875BF4E0B86D6B68466D73CA61F5757D8F8'
     }
     foreach ($f in @('inject.js', 'renderer.js')) {
         Write-Log "Baixando $f do GitHub..."
@@ -319,7 +319,7 @@ function Remove-CorePatch {
 
 # Oraculo X usa renderer global; nao injeta complementos de voz duplicados.
 function Invoke-Install {
-    Write-Log 'Instalando Discord Utils...'
+    Write-Log 'Instalando Oraculo X...'
     Copy-PluginFiles
     Get-DisblockCss
     $dev = Sync-PluginSettings
@@ -348,7 +348,7 @@ function Invoke-Repair {
 }
 
 function Invoke-Uninstall {
-    Write-Log 'Removendo Discord Utils...'
+    Write-Log 'Removendo Oraculo X...'
     Stop-Discord
     $n = Remove-CorePatch
     if (Test-Path $Install) {
@@ -679,7 +679,7 @@ function Show-Gui {
     $btnUninstall.Add_Click({
         if ($this.Busy) { return }
         $ans = [System.Windows.Forms.MessageBox]::Show(
-            'Remover o Discord Utils e restaurar o Discord?', 'Desinstalar',
+            'Remover o Oraculo X e restaurar o Discord?', 'Desinstalar',
             [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Warning)
         if ($ans -eq [System.Windows.Forms.DialogResult]::Yes) { & $run { Invoke-Uninstall } }
     })
@@ -725,7 +725,7 @@ switch ($Action) {
             try {
                 Add-Type -AssemblyName System.Windows.Forms
                 [void][System.Windows.Forms.MessageBox]::Show(
-                    $_.Exception.Message, 'Discord Utils',
+                    $_.Exception.Message, 'Oraculo X',
                     [System.Windows.Forms.MessageBoxButtons]::OK,
                     [System.Windows.Forms.MessageBoxIcon]::Error)
             } catch { }
