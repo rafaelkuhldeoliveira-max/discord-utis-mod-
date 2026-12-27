@@ -1,50 +1,66 @@
 <div align="center">
 
-<img src="assets/personagem.jpg" alt="Mara, personagem do Oráculo X" width="220" />
+<img src="assets/personagem.jpg" alt="Mara, personagem do Oráculo X" width="200" />
 
 # Oráculo X
 
-**Ultra Plugin · Windows**
+**Sua experiência. Sua identidade.**
 
-Interface em português do Brasil com identidade visual em preto e vermelho carmesim.
+Interface em português do Brasil, com visual preto e vermelho carmesim.
+
+**Windows · Painel integrado · Personalização**
+
+[Recursos](#recursos) · [Disponibilidade](#disponibilidade) · [Projeto](#estrutura-do-projeto) · [Atendimento](https://discord.gg/xQHpxMPvVb)
 
 </div>
 
 ---
 
+## Visão geral
+
+O Oráculo X reúne acompanhamento de missões, consulta de Orbs e personalização em um painel com identidade própria. A edição desktop utiliza uma chave de acesso do projeto.
+
 ## Recursos
 
-| Área | Recursos |
-| :--- | :--- |
-| **Missões** | Acompanhamento de missões, progresso e tempo restante estimado. |
-| **Orbs** | Contador e acompanhamento de Orbs. |
-| **Interface** | Painel e identidade visual do Oráculo X em português do Brasil. |
-| **Personalização** | Tema preto e vermelho carmesim. |
-| **Acesso** | Validação por chave de acesso própria da edição desktop. |
+| Recurso | O que você encontra |
+| --- | --- |
+| Missões | Progresso e estimativa de tempo restante. |
+| Orbs | Contador e acompanhamento em um só lugar. |
+| Painel | Interface em português do Brasil. |
+| Identidade visual | Tema preto com detalhes em vermelho carmesim. |
+| Acesso | Validação por chave própria na edição desktop. |
 
-## Edição para Windows
+## Disponibilidade
 
-A revisão desktop mais recente identificada no material do projeto é de **23 de dezembro de 2026**, com instalador de versão interna **4.1.3.0**.
+A revisão desktop registrada no projeto é de **23 de dezembro de 2026**, com versão interna **4.1.3.0**.
 
-A publicação do novo instalador neste repositório ainda está pendente. As versões anteriores permanecem no histórico de desenvolvimento.
+O novo instalador ainda aguarda publicação neste repositório. Consulte os canais de atendimento para verificar a disponibilidade da edição desejada.
 
-## Atendimento e informações
+## Estrutura do projeto
 
-Para consultar outras edições e obter informações sobre os serviços disponíveis, acesse o [servidor de atendimento](https://discord.gg/xQHpxMPvVb).
+| Diretório | Conteúdo |
+| --- | --- |
+| `assets/` | Imagens e identidade visual. |
+| `OraculoX-userplugin/` | Plugin opcional e instruções de integração. |
+| `discordutils-global/` | Interface e integração da edição global. |
+| `discordutils-plus/` | Componentes e instalador da edição desktop. |
+| `coleira-bot/` | Bot e documentação de configuração. |
+| `plugin/` | Componentes adicionais do plugin. |
+| `distribuicao/` | Arquivos de distribuição. |
+| `docs/` | Documentação complementar. |
+| `test/` | Verificações automatizadas. |
 
-## Sobre o acesso
+Consulte o README de cada componente antes de instalar ou configurar. As edições têm requisitos próprios.
 
-A edição desktop utiliza uma chave de acesso própria. Utilize somente as credenciais solicitadas pelo projeto; não forneça a senha da sua conta de comunicação.
+## Acesso e suporte
+
+Entre no [servidor de atendimento](https://discord.gg/xQHpxMPvVb) para informações sobre edições, disponibilidade e suporte.
+
+A edição desktop solicita uma chave própria do Oráculo X. Não forneça a senha da sua conta de comunicação.
 
 ---
 
-<details>
-<summary>Créditos e licenças</summary>
-
-A identidade visual do Oráculo X é própria. A edição desktop incorpora componentes de código aberto de [Endcord Desktop](https://github.com/Endcord/EndcordDesktop), de rootpoi e colaboradores (GPL-3.0-or-later). Os avisos e as licenças aplicáveis acompanham os artefatos de distribuição.
-
-</details>
-
 <div align="center">
-<strong>ORÁCULO X</strong>
+<strong>ORÁCULO X</strong><br />
+<sub>Identidade em cada detalhe.</sub>
 </div>

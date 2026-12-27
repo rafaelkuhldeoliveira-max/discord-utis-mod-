@@ -1,4 +1,4 @@
-# Oraculo X - plugin opcional para Vencord
+# Oráculo X — plugin opcional
 
 Este diretório contem o exemplo **Fake Voice Options** adaptado a partir do codigo enviado pelo usuario, com credito ao autor SaucyDuck.
 

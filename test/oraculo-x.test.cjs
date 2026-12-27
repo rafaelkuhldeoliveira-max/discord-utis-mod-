@@ -12,7 +12,7 @@ const renderer = load('discordutils-global/renderer.js');
 const bridge = load('discordutils-global/inject.js');
 const bot = load('coleira-bot/src/index.js');
 const installer = load('discordutils-plus/instalador-gui.ps1');
-const gui = load('vencord-userplugin/oraculoXFakeVoice/index.ts');
+const gui = load('OraculoX-userplugin/oraculoXFakeVoice/index.ts');
 
 function voice(mute, voice, original = {self_mute:false,self_deaf:false}) {
   const code = renderer.match(/    function duVoiceOutgoing\(packet\) \{[\s\S]*?\n    \}/);
