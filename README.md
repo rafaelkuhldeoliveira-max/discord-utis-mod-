@@ -16,7 +16,6 @@ O script [`instalar-global.ps1`](instalar-global.ps1) também abre o instalador 
 | `discordutils-global/` | Base legada da interface e integração. O nome da pasta e algumas chaves internas permanecem por compatibilidade. |
 | `discordutils-plus/` | Complemento legado de voz. A licença original está em [`LICENSE_ORIGINAL.txt`](discordutils-plus/LICENSE_ORIGINAL.txt). |
 | `coleira-bot/` | Bot auxiliar com instruções e testes próprios. |
-| `vencord-userplugin/` | Integração opcional com plataforma de terceiros. Não faz parte da instalação principal. |
 | `test/` | Testes automatizados do projeto. |
 | `distribuicao/windows/` | Pacotes publicados e respectivos hashes. |
 
@@ -37,6 +36,6 @@ O workflow [`oraculo-x-check.yml`](.github/workflows/oraculo-x-check.yml) execut
 
 ## Inspirações e créditos
 
-A interface e partes do instalador derivam de [DarkModeBR/DiscordUtils](https://github.com/DarkModeBR/DiscordUtils), sob licença MIT. O aviso de licença original deve acompanhar as partes derivadas. O recurso de voz teve como referência [mrcrossog/FakeMuteX](https://github.com/mrcrossog/FakeMuteX). A integração opcional em `vencord-userplugin/` se baseia em código atribuído a SaucyDuck no próprio diretório.
+A interface e partes do instalador derivam de [DarkModeBR/DiscordUtils](https://github.com/DarkModeBR/DiscordUtils), sob licença MIT. O aviso de licença original deve acompanhar as partes derivadas. O recurso de voz teve como referência [mrcrossog/FakeMuteX](https://github.com/mrcrossog/FakeMuteX). Uma integração opcional com plataforma de terceiros se baseia em código atribuído a SaucyDuck no próprio diretório.
 
 Oraculo X é o nome do produto mantido neste repositório. Nomes de APIs, caminhos legados e créditos de projetos externos identificam dependências ou origem do código.
