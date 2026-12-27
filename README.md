@@ -30,7 +30,7 @@ A publicação do novo instalador neste repositório ainda está pendente. As ve
 
 ## Atendimento e informações
 
-Para consultar a disponibilidade dos serviços e obter informações sobre o projeto, acesse o [servidor de atendimento](https://discord.gg/xQHpxMPvVb).
+Para consultar outras edições e obter informações sobre os serviços disponíveis, acesse o [servidor de atendimento](https://discord.gg/xQHpxMPvVb).
 
 ## Sobre o acesso
 
